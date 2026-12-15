@@ -1,0 +1,20 @@
+[project]
+name = "homelab2influx"
+version = "0.1.0"
+description = "Collect homelab metrics via shell commands, write them to InfluxDB v2, send email alerts and monthly reports"
+requires-python = ">=3.10"
+dependencies = [
+    "influxdb-client>=1.30",
+    "PyYAML>=6.0",
+    "matplotlib>=3.6",
+]
+
+[project.scripts]
+h2i = "homelab2influx.helper:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["homelab2influx*"]

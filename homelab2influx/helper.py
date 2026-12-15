@@ -1,0 +1,194 @@
+"""h2i: helper CLI used inside metric commands.
+
+Subcommands:
+  h2i cat PATH [PATH...]          print first readable file (glob allowed)
+  h2i maxglob PATTERN [--div N]  print max value of all matching files, divided by N
+  h2i smart DEVICE FIELD [-t TYPE]  extract one value from smartctl --json
+  h2i battery [FIELD] [-d BAT]   battery info from /sys/class/power_supply
+  h2i probe DEVICE FIELD [--disks N]  LaCie RAID status via SG_IO
+
+smart FIELDs: smart_ok, temp_c, power_on_hours, reallocated, pending,
+bytes_written, bytes_read, model, serial.
+battery FIELDs: percent, status, charging, health, voltage_v, power_w.
+probe FIELDs: raid_type, raid_state, disks, disk_ok.
+
+Prints "n/a" (exit 1) when a value cannot be determined.
+"""
+import argparse
+import glob
+import json
+import subprocess
+import sys
+
+
+def _read(path):
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return None
+
+
+def _na(msg="n/a"):
+    print(msg)
+    return 1
+
+
+def cmd_cat(args):
+    for p in args.paths:
+        for hit in sorted(glob.glob(p)) or ([p] if not any(c in p for c in "*?[") else []):
+            v = _read(hit)
+            if v is not None:
+                print(v)
+                return 0
+    return _na()
+
+
+def cmd_maxglob(args):
+    vals = []
+    for hit in sorted(glob.glob(args.pattern)):
+        v = _read(hit)
+        if v is None:
+            continue
+        try:
+            vals.append(float(v))
+        except ValueError:
+            continue
+    if not vals:
+        return _na()
+    m = max(vals)
+    print(m / args.div if args.div else m)
+    return 0
+
+
+ATTR = {5: "reallocated", 197: "pending", 9: "power_on_hours",
+        241: "bytes_written", 242: "bytes_read"}
+
+
+def smart_extract(j, field):
+    if field == "smart_ok":
+        st = j.get("smart_status", {})
+        return 1 if st.get("passed") else (0 if "passed" in st else None)
+    if field == "temp_c":
+        return j.get("temperature", {}).get("current")
+    if field == "power_on_hours":
+        return j.get("power_on_time", {}).get("hours")
+    if field in ("model", "serial"):
+        key = "model_name" if field == "model" else "serial_number"
+        return j.get(key) or None
+    if field in ("bytes_written", "bytes_read"):
+        for page in j.get("ata_device_statistics", {}).get("pages", []):
+            for e in page.get("table", []):
+                want = "Logical Sectors Written" if field == "bytes_written" \
+                       else "Logical Sectors Read"
+                if e.get("name") == want:
+                    return e.get("value") * 512
+    out = None
+    for a in j.get("ata_smart_attributes", {}).get("table", []):
+        if ATTR.get(a.get("id")) == field:
+            v = a.get("raw", {}).get("value")
+            out = v * 512 if field.startswith("bytes_") and v is not None else v
+    if field == "reallocated" and out is None:
+        out = j.get("scsi_grown_defect_list")
+    return out
+
+
+def cmd_smart(args):
+    p = subprocess.run(["smartctl", "-j", "-x", "-d", args.type, args.device],
+                       capture_output=True, text=True, timeout=120)
+    try:
+        j = json.loads(p.stdout or "{}")
+    except ValueError:
+        return _na("smartctl produced no JSON")
+    if not j:
+        return _na()
+    v = smart_extract(j, args.field)
+    if v is None:
+        return _na()
+    print(v if not isinstance(v, float) else int(v) if float(v).is_integer() else v)
+    return 0
+
+
+def battery_read(dev):
+    base = f"/sys/class/power_supply/{dev}"
+    d = {}
+    for k in ("capacity", "status", "energy_now", "energy_full",
+              "energy_full_design", "voltage_now", "current_now"):
+        v = _read(f"{base}/{k}")
+        if v is not None:
+            d[k] = v
+    return d
+
+
+def cmd_battery(args):
+    d = battery_read(args.device)
+    f = args.field
+    if f == "percent":
+        v = d.get("capacity")
+        print(v) if v is not None else _na()
+        return 0 if v is not None else 1
+    if f == "status":
+        v = d.get("status")
+        print(v) if v else _na()
+        return 0 if v else 1
+    if f == "charging":
+        print(1 if d.get("status") == "Charging" else 0)
+        return 0
+    if f == "health":
+        ef, efd = d.get("energy_full"), d.get("energy_full_design")
+        if not ef or not efd:
+            return _na()
+        print(round(float(ef) / float(efd) * 100, 1))
+        return 0
+    if f == "voltage_v":
+        v = d.get("voltage_now")
+        print(round(float(v) / 1e6, 3)) if v else _na()
+        return 0 if v else 1
+    if f == "power_w":
+        u, i = d.get("voltage_now"), d.get("current_now")
+        if not u or not i:
+            return _na()
+        print(round(float(u) * float(i) / 1e12, 2))
+        return 0
+    return _na(f"unknown field {f}")
+
+
+def cmd_probe(args):
+    from .vendor_probe import Probe, ProtocolError
+    try:
+        r = Probe(args.device).raid_status(n_disks=args.disks)
+    except (ProtocolError, OSError) as e:
+        return _na(f"probe failed: {e}")
+    f = args.field
+    if f == "raid_type":
+        print(r["raid_type"])
+    elif f == "raid_state":
+        print(r["raid_state"])
+    elif f == "disks":
+        print(",".join(f"{i}:{t}" for i, _, t in r["disks"]))
+    elif f == "disk_ok":
+        print(1 if all(t == "OK" for _, _, t in r["disks"]) else 0)
+    else:
+        return _na(f"unknown field {f}")
+    return 0
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="h2i",
+                                description="helper commands for homelab2influx metrics")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("cat"); a.add_argument("paths", nargs="+"); a.set_defaults(fn=cmd_cat)
+    a = sub.add_parser("maxglob"); a.add_argument("pattern"); a.add_argument("--div", type=float, default=0)
+    a.set_defaults(fn=cmd_maxglob)
+    a = sub.add_parser("smart"); a.add_argument("device"); a.add_argument("field")
+    a.add_argument("-t", "--type", default="sat"); a.set_defaults(fn=cmd_smart)
+    a = sub.add_parser("battery"); a.add_argument("field")
+    a.add_argument("-d", "--device", default="BAT0"); a.set_defaults(fn=cmd_battery)
+    a = sub.add_parser("probe"); a.add_argument("device"); a.add_argument("field")
+    a.add_argument("--disks", type=int, default=2); a.set_defaults(fn=cmd_probe)
+    args = p.parse_args(argv)
+    return args.fn(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
