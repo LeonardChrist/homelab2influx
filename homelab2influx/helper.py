@@ -1,3 +1,4 @@
+
 """h2i: helper CLI used inside metric commands.
 
 Subcommands:
@@ -8,7 +9,7 @@ Subcommands:
   h2i probe DEVICE FIELD [--disks N]  LaCie RAID status via SG_IO
 
 smart FIELDs: smart_ok, temp_c, power_on_hours, reallocated, pending,
-bytes_written, bytes_read, model, serial.
+bytes_written, bytes_read, model, serial, attr_<ID> (raw value of attribute ID).
 battery FIELDs: percent, status, charging, health, voltage_v, power_w.
 probe FIELDs: raid_type, raid_state, disks, disk_ok.
 
@@ -66,6 +67,16 @@ ATTR = {5: "reallocated", 197: "pending", 9: "power_on_hours",
 
 
 def smart_extract(j, field):
+    # generic raw value of any attribute id: attr_<ID>
+    if field.startswith("attr_"):
+        try:
+            aid = int(field[5:])
+        except ValueError:
+            return None
+        for a in j.get("ata_smart_attributes", {}).get("table", []):
+            if a.get("id") == aid:
+                return a.get("raw", {}).get("value")
+        return None
     if field == "smart_ok":
         st = j.get("smart_status", {})
         return 1 if st.get("passed") else (0 if "passed" in st else None)

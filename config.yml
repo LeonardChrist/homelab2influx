@@ -1,3 +1,4 @@
+
 # homelab2influx metric definitions
 #
 # Every entry is: name + shell command. The command's stdout is written to
@@ -9,63 +10,65 @@
 # crit_below), ok_values, or the raw value itself define a status; a confirmed
 # status change sends an email.
 #
-# Adjust the two device paths first (ls -l /dev/disk/by-id/):
-#   LACIE: the LaCie entry without -part suffix (USB)
-#   SSD:   the internal SATA SSD (ata-...)
+# Device paths below are the real ones from Dalaran (ls -l /dev/disk/by-id/).
+# LaCie is attached via Thunderbolt here, hence the ata- prefix.
 
 metrics:
   # --- LaCie Rugged RAID (external, via SG_IO vendor probe) ---------------
   - name: alert:lacie_raid_state
-    command: "h2i probe /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME raid_state"
+    command: "h2i probe /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 raid_state"
     ok_values: ["Operational"]
   - name: lacie_raid_disks
-    command: "h2i probe /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME disks"
+    command: "h2i probe /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 disks"
   - name: alert:lacie_disk_ok
-    command: "h2i probe /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME disk_ok"
+    command: "h2i probe /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 disk_ok"
     ok_values: ["1"]
 
-  # --- LaCie SMART (combined view through the RAID bridge, -d sat) ---------
+  # --- LaCie SMART (combined view through the RAID bridge, -d sat; ---------
+  #     SG_IO GET_RAID_STATUS probe confirmed working over Thunderbolt) -----
   - name: alert:lacie_smart_ok
-    command: "h2i smart /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME smart_ok"
+    command: "h2i smart /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 smart_ok"
     ok_values: ["1"]
   - name: alert:lacie_temp_c
-    command: "h2i smart /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME temp_c"
+    command: "h2i smart /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 temp_c"
     unit: "C"
     warn_above: 50
     crit_above: 58
   - name: alert:lacie_reallocated
-    command: "h2i smart /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME reallocated"
+    command: "h2i smart /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 reallocated"
     warn_above: 4
   - name: alert:lacie_pending
-    command: "h2i smart /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME pending"
+    command: "h2i smart /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 pending"
     crit_above: 0
   - name: lacie_power_on_hours
-    command: "h2i smart /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME power_on_hours"
+    command: "h2i smart /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 power_on_hours"
     unit: "h"
   - name: lacie_bytes_written
-    command: "h2i smart /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME bytes_written"
+    command: "h2i smart /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 bytes_written"
     unit: "bytes"
 
   # --- internal SATA SSD (MacBook Pro early 2013) --------------------------
   - name: alert:ssd_smart_ok
-    command: "h2i smart /dev/disk/by-id/ata-CHANGE_ME smart_ok"
+    command: "h2i smart /dev/disk/by-id/ata-APPLE_SSD_SM512E_S118NYAD151839 smart_ok"
     ok_values: ["1"]
   - name: alert:ssd_temp_c
-    command: "h2i smart /dev/disk/by-id/ata-CHANGE_ME temp_c"
+    command: "h2i smart /dev/disk/by-id/ata-APPLE_SSD_SM512E_S118NYAD151839 temp_c"
     unit: "C"
     warn_above: 60
     crit_above: 70
   - name: alert:ssd_reallocated
-    command: "h2i smart /dev/disk/by-id/ata-CHANGE_ME reallocated"
+    command: "h2i smart /dev/disk/by-id/ata-APPLE_SSD_SM512E_S118NYAD151839 reallocated"
     warn_above: 4
   - name: alert:ssd_pending
-    command: "h2i smart /dev/disk/by-id/ata-CHANGE_ME pending"
+    command: "h2i smart /dev/disk/by-id/ata-APPLE_SSD_SM512E_S118NYAD151839 pending"
     crit_above: 0
   - name: ssd_power_on_hours
-    command: "h2i smart /dev/disk/by-id/ata-CHANGE_ME power_on_hours"
+    command: "h2i smart /dev/disk/by-id/ata-APPLE_SSD_SM512E_S118NYAD151839 power_on_hours"
     unit: "h"
+  # Apple SM512E (Samsung controller): no 241/242 write counters; attribute
+  # 173 raw looks like the total bytes written counter (~859 GB seen 2026-12)
   - name: ssd_bytes_written
-    command: "h2i smart /dev/disk/by-id/ata-CHANGE_ME bytes_written"
+    command: "h2i smart /dev/disk/by-id/ata-APPLE_SSD_SM512E_S118NYAD151839 attr_173"
     unit: "bytes"
 
   # --- CPU / system temperature (applesmc / coretemp, millidegrees) -------
