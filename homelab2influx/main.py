@@ -90,7 +90,7 @@ def _send_alert(settings, m, old, oldv, new, value):
             f"(current value: {value}) at {dt.datetime.now():%Y-%m-%d %H:%M}.")
     try:
         mailer.send(settings, mailer.build(settings, subj, body))
-        log("alert email sent")
+        log(f"alert email sent: {subj} (previous value: {oldv}, current value: {value})")
     except Exception as e:
         log(f"ERROR: alert email failed: {e}")
 
