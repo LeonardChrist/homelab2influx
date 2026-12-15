@@ -1,4 +1,5 @@
 
+
 """h2i: helper CLI used inside metric commands.
 
 Subcommands:
@@ -6,6 +7,8 @@ Subcommands:
   h2i maxglob PATTERN [--div N]  print max value of all matching files, divided by N
   h2i smart DEVICE FIELD [-t TYPE]  extract one value from smartctl --json
   h2i battery [FIELD] [-d BAT]   battery info from /sys/class/power_supply
+  h2i cpu                        CPU usage percent (1s sample)
+  h2i mem [FIELD]                percent | used_gb | total_gb
   h2i probe DEVICE FIELD [--disks N]  LaCie RAID status via SG_IO
 
 smart FIELDs: smart_ok, temp_c, power_on_hours, reallocated, pending,
@@ -20,6 +23,7 @@ import glob
 import json
 import subprocess
 import sys
+import time
 
 
 def _read(path):
@@ -175,6 +179,46 @@ def cmd_battery(args):
     return _na(f"unknown field {f}")
 
 
+def cmd_cpu(args):
+    """CPU usage from two /proc/stat samples, 1s apart."""
+    def snap():
+        with open("/proc/stat") as f:
+            for line in f:
+                if line.startswith("cpu "):
+                    v = [int(x) for x in line.split()[1:]]
+                    return sum(v), v[3] + (v[4] if len(v) > 4 else 0)
+    t0, i0 = snap()
+    time.sleep(1)
+    t1, i1 = snap()
+    dt, di = t1 - t0, i1 - i0
+    if dt <= 0:
+        return _na()
+    print(round((1 - di / dt) * 100, 1))
+    return 0
+
+
+def cmd_mem(args):
+    """RAM usage from /proc/meminfo."""
+    m = {}
+    with open("/proc/meminfo") as f:
+        for line in f:
+            k, _, v = line.partition(":")
+            m[k] = float(v.strip().split()[0])  # kB
+    total, avail = m.get("MemTotal"), m.get("MemAvailable", m.get("MemFree"))
+    if not total or avail is None:
+        return _na()
+    used = total - avail
+    if args.field == "percent":
+        print(round(used / total * 100, 1))
+    elif args.field == "used_gb":
+        print(round(used / 1024 / 1024, 2))
+    elif args.field == "total_gb":
+        print(round(total / 1024 / 1024, 2))
+    else:
+        return _na(f"unknown field {args.field}")
+    return 0
+
+
 def cmd_probe(args):
     from .vendor_probe import Probe, ProtocolError
     try:
@@ -206,6 +250,8 @@ def main(argv=None):
     a.add_argument("-t", "--type", default="sat"); a.set_defaults(fn=cmd_smart)
     a = sub.add_parser("battery"); a.add_argument("field")
     a.add_argument("-d", "--device", default="BAT0"); a.set_defaults(fn=cmd_battery)
+    a = sub.add_parser("cpu"); a.set_defaults(fn=cmd_cpu)
+    a = sub.add_parser("mem"); a.add_argument("field", nargs="?", default="percent"); a.set_defaults(fn=cmd_mem)
     a = sub.add_parser("probe"); a.add_argument("device"); a.add_argument("field")
     a.add_argument("--disks", type=int, default=2); a.set_defaults(fn=cmd_probe)
     args = p.parse_args(argv)
