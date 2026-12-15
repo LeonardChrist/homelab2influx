@@ -8,17 +8,17 @@ new values can be taught without touching code.
 
 ## How it works
 
-1. Every `INTERVAL_MINUTES` (default 10) all commands from `config.yml` run.
+1. Every INTERVAL_MINUTES (default 10) all commands from config.yml run.
 2. Each command's stdout becomes a field under its name in the measurement
-   (default `homelab`, tagged with the host). Numeric output becomes a float,
+   (default homelab, tagged with the host). Numeric output becomes a float,
    anything else a string.
-3. Names with the alert prefix (default `alert:`) are additionally monitored:
-   thresholds (`warn_above`, `crit_above`, `warn_below`, `crit_below`),
-   `ok_values`, or the raw value itself define a status. A confirmed status
-   change (debounced via `ALERT_CONFIRM_SAMPLES`) sends an email. A failing
-   command on an alert metric counts as `COLLECTION_FAILED`, so a missing
+3. Names with the alert prefix (default alert:) are additionally monitored:
+   thresholds (warn_above, crit_above, warn_below, crit_below),
+   ok_values, or the raw value itself define a status. A confirmed status
+   change (debounced via ALERT_CONFIRM_SAMPLES) sends an email. A failing
+   command on an alert metric counts as COLLECTION_FAILED, so a missing
    LaCie triggers a mail.
-4. On `REPORT_DAY` (default: the 1st) the previous month's report
+4. On REPORT_DAY (default: the 1st) the previous month's report
    (min/avg/max per metric, alert history, graphs) is emailed.
 5. Samples and alert states live in a small SQLite file, so reports work even
    if InfluxDB was down sometimes.
@@ -32,12 +32,12 @@ cp .env.example .env
 $EDITOR .env          # InfluxDB token/org, SMTP credentials
 $EDITOR config.yml    # fix the two /dev/disk/by-id/ device paths
 
-# create the bucket (once)
-influx bucket create -n homelab -r 0 --org your-org
+# dedicated network for the InfluxDB connection (once, on the host)
+docker network create influxnet
 
-# find the exact name of the network your InfluxDB container is on
-docker network ls     # e.g. node-red_node-red-network
-$EDITOR docker-compose.yml   # set that name under networks.influxnet.name
+# attach the InfluxDB container to it in its own compose stack, then create
+# the bucket (once)
+influx bucket create -n homelab -r 0 --org your-org
 
 docker compose up -d --build
 docker logs -f homelab2influx
@@ -61,24 +61,24 @@ ls -l /dev/disk/by-id/
 
 ## The h2i helper CLI
 
-Metric commands can use anything, but `h2i` (installed with the package) keeps
+Metric commands can use anything, but h2i (installed with the package) keeps
 config.yml short:
 
 | command | purpose |
 | --- | --- |
-| `h2i cat PATH [PATH...]` | first readable file (globs allowed) |
-| `h2i maxglob PATTERN --div N` | max over all matching files, e.g. `--div 1000` for millidegrees |
-| `h2i smart DEVICE FIELD [-t sat]` | one value from `smartctl --json` |
-| `h2i battery FIELD [-d BAT0]` | `percent status charging health voltage_v power_w` |
-| `h2i probe DEVICE FIELD [--disks N]` | LaCie RAID via SG_IO: `raid_type raid_state disks disk_ok` |
+| h2i cat PATH [PATH...] | first readable file (globs allowed) |
+| h2i maxglob PATTERN --div N | max over all matching files, e.g. --div 1000 for millidegrees |
+| h2i smart DEVICE FIELD [-t sat] | one value from smartctl --json |
+| h2i battery FIELD [-d BAT0] | percent status charging health voltage_v power_w |
+| h2i probe DEVICE FIELD [--disks N] | LaCie RAID via SG_IO: raid_type raid_state disks disk_ok |
 
 ## Configuration
 
 ### .env
 
-See `.env.example`. Everything is an environment variable, so secrets stay out
-of git. Key entries: `INFLUX_URL`, `INFLUX_TOKEN`, `INFLUX_ORG`,
-`INFLUX_BUCKET`, `INTERVAL_MINUTES`, `SMTP_*`, `ALERT_TO`.
+See .env.example. Everything is an environment variable, so secrets stay out
+of git. Key entries: INFLUX_URL, INFLUX_TOKEN, INFLUX_ORG,
+INFLUX_BUCKET, INTERVAL_MINUTES, SMTP_*, ALERT_TO.
 
 ### config.yml
 
@@ -97,29 +97,53 @@ metrics:
 
 Notes:
 
-- An alert metric without thresholds or `ok_values` uses the raw value as its
+- An alert metric without thresholds or ok_values uses the raw value as its
   status: any change sends a mail (use for booleans or enums).
-- `timeout` (seconds, default 120) can be set per metric.
+- timeout (seconds, default 120) can be set per metric.
 - Changing a command does not reset its alert state.
 
 ## Container privileges
 
-The container mounts `/dev` and runs privileged: smartctl needs raw device
-access, and the LaCie RAID probe uses SG_IO (`ATA PASS-THROUGH(12)`). Only the
+The container mounts /dev and runs privileged: smartctl needs raw device
+access, and the LaCie RAID probe uses SG_IO (ATA PASS-THROUGH(12)). Only the
 read-only GET_RAID_STATUS opcode is ever sent (ported from lacie-monitor).
-For a least-privilege setup, replace `privileged: true` with
-`devices: [{ capabilities: [SYS_RAWIO] }` and the specific device paths.
+For a least-privilege setup, replace privileged: true with
+devices: [{ capabilities: [SYS_RAWIO] }] and the specific device paths.
+
+## Network
+
+Both containers must share the network influxnet:
+
+```bash
+docker network create influxnet
+```
+
+In the compose stack that runs InfluxDB, attach the influxdb service to it
+and declare it as external:
+
+```yaml
+services:
+  influxdb:
+    networks:
+      - influxnet
+networks:
+  influxnet:
+    external: true
+```
+
+With INFLUX_URL=http://influxdb:8086 the collector then reaches the database
+by its service name. No ports need to be published for this.
 
 ## Bucket
 
-Point `INFLUX_URL` at your InfluxDB v2 (in the same Docker network, that is
-simply `http://influxdb:8086`). Create the bucket once:
+Point INFLUX_URL at your InfluxDB v2 (in the same Docker network, that is
+simply http://influxdb:8086). Create the bucket once:
 
 ```bash
 influx bucket create -n homelab -r 0
 ```
 
-Unlimited retention (`-r 0`) is fine for Grafana dashboards; adjust to taste.
+Unlimited retention (-r 0) is fine for Grafana dashboards; adjust to taste.
 
 ## Relation to lacie-monitor
 
