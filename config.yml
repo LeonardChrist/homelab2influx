@@ -3,6 +3,7 @@
 
 
 
+
 # homelab2influx metric definitions
 #
 # Every entry is: name + shell command. The command's stdout is written to
@@ -60,11 +61,11 @@ metrics:
     unit: "bytes"
   - name: lacie_disk_usage_percent
     measurement: lacie
-    command: "df -P /mnt/external | awk 'END{print \$5}' | tr -dc 0-9"
+    command: "df -P /mnt/external | awk 'END{print $5}' | tr -dc 0-9"
     unit: "%"
   - name: ssd_disk_usage_percent
     measurement: ssd
-    command: "df -P /host | awk 'END{print \$5}' | tr -dc 0-9"
+    command: "df -P /host | awk 'END{print $5}' | tr -dc 0-9"
     unit: "%"
 
   # --- internal SATA SSD (MacBook Pro early 2013) --------------------------
