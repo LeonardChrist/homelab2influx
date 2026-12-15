@@ -2587,7 +2587,10 @@
         "kind": "DatasourceVariable",
         "spec": {
           "allowCustomValue": false,
-          "current": {},
+          "current": {
+            "text": "influxdb",
+            "value": "eg6lj1z8acbnkd"
+          },
           "hide": "inControlsMenu",
           "includeAll": false,
           "label": "InfluxDB",
@@ -2605,7 +2608,10 @@
         "spec": {
           "allValue": ".*",
           "allowCustomValue": false,
-          "current": {},
+          "current": {
+            "text": "All",
+            "value": "$__all"
+          },
           "hide": "dontHide",
           "includeAll": true,
           "multi": false,
