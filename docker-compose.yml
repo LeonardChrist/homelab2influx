@@ -14,17 +14,12 @@ services:
       # /run/udev gives smartctl stable by-id names; /dev access needs privileged
       - /run/udev:/run/udev:ro
       - /dev:/dev
+    # host network so h2i net sees the real interfaces (thunderbolt etc.)
+    # instead of the Docker bridge; InfluxDB is then reached via the published
+    # port, i.e. INFLUX_URL=http://127.0.0.1:8086 in .env
+    network_mode: host
     # needed for smartctl on /dev/sd* and the SG_IO RAID probe on the LaCie
     privileged: true
-    networks:
-      - influxnet
 
 volumes:
   h2i-data:
-
-networks:
-  influxnet:
-    external: true
-    # create once with: docker network create influxnet
-    # and attach the InfluxDB container to it in its own compose stack
-    name: influxnet

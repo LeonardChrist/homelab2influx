@@ -1,5 +1,6 @@
 
 
+
 """h2i: helper CLI used inside metric commands.
 
 Subcommands:
@@ -7,6 +8,7 @@ Subcommands:
   h2i maxglob PATTERN [--div N]  print max value of all matching files, divided by N
   h2i smart DEVICE FIELD [-t TYPE]  extract one value from smartctl --json
   h2i battery [FIELD] [-d BAT]   battery info from /sys/class/power_supply
+  h2i net [rx|tx] [--iface NAME]  interface throughput in bytes/s (1s sample)
   h2i cpu                        CPU usage percent (1s sample)
   h2i mem [FIELD]                percent | used_gb | total_gb
   h2i probe DEVICE FIELD [--disks N]  LaCie RAID status via SG_IO
@@ -219,6 +221,44 @@ def cmd_mem(args):
     return 0
 
 
+def cmd_net(args):
+    """Network throughput from two /proc/net/dev samples, 1s apart.
+
+    Sums all physical interfaces (skips lo, veth, docker, bridges).
+    Needs network_mode: host, otherwise this measures the container netns.
+    """
+    skip = ("lo", "veth", "docker", "br-")
+    def snap():
+        out = {}
+        for line in open("/proc/net/dev"):
+            if ":" not in line:
+                continue
+            name, rest = line.split(":", 1)
+            name = name.strip()
+            if name.startswith(skip):
+                continue
+            if args.iface and name != args.iface:
+                continue
+            f = rest.split()
+            out[name] = (int(f[0]), int(f[8]))  # rx bytes, tx bytes
+        return out
+    a = snap()
+    time.sleep(1)
+    b = snap()
+    names = set(a) & set(b)
+    if not names:
+        return _na("no interface found")
+    drx = sum(b[n][0] - a[n][0] for n in names)
+    dtx = sum(b[n][1] - a[n][1] for n in names)
+    if args.field == "rx":
+        print(drx)
+    elif args.field == "tx":
+        print(dtx)
+    else:
+        return _na(f"unknown field {args.field}")
+    return 0
+
+
 def cmd_probe(args):
     from .vendor_probe import Probe, ProtocolError
     try:
@@ -250,6 +290,7 @@ def main(argv=None):
     a.add_argument("-t", "--type", default="sat"); a.set_defaults(fn=cmd_smart)
     a = sub.add_parser("battery"); a.add_argument("field")
     a.add_argument("-d", "--device", default="BAT0"); a.set_defaults(fn=cmd_battery)
+    a = sub.add_parser("net"); a.add_argument("field", nargs="?", default="rx"); a.add_argument("--iface"); a.set_defaults(fn=cmd_net)
     a = sub.add_parser("cpu"); a.set_defaults(fn=cmd_cpu)
     a = sub.add_parser("mem"); a.add_argument("field", nargs="?", default="percent"); a.set_defaults(fn=cmd_mem)
     a = sub.add_parser("probe"); a.add_argument("device"); a.add_argument("field")

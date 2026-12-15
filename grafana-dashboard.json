@@ -1213,6 +1213,60 @@
           "refId": "A"
         }
       ]
+    },
+    {
+      "id": 26,
+      "type": "timeseries",
+      "title": "Netzwerk RX/TX (Bytes/s)",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 51
+      },
+      "datasource": {
+        "type": "datasource",
+        "uid": "${DS_INFLUX_HOMELAB}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "${DS_INFLUX_HOMELAB}"
+          },
+          "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"net_rx_bytes\" and r.host =~ /^\\$host$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "${DS_INFLUX_HOMELAB}"
+          },
+          "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"net_tx_bytes\" and r.host =~ /^\\$host$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)",
+          "refId": "B"
+        }
+      ]
     }
   ],
   "refresh": "1m",

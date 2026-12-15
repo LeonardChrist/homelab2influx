@@ -1,6 +1,7 @@
 
 
 
+
 # homelab2influx metric definitions
 #
 # Every entry is: name + shell command. The command's stdout is written to
@@ -106,6 +107,17 @@ metrics:
     measurement: system
     command: "h2i mem percent"
     unit: "%"
+  # network throughput in bytes/s; sums all physical interfaces.
+  # Requires network_mode: host (default in docker-compose.yml) to see the
+  # host's interfaces instead of the Docker bridge.
+  - name: net_rx_bytes
+    measurement: system
+    command: "h2i net rx"
+    unit: "B/s"
+  - name: net_tx_bytes
+    measurement: system
+    command: "h2i net tx"
+    unit: "B/s"
 
   # --- battery (MacBook Pro) ------------------------------------------------
   - name: battery_percent
