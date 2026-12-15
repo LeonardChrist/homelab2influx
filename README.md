@@ -1,18 +1,21 @@
 
+
 # homelab2influx
 
 Collects homelab metrics by running shell commands, writes the values to
-InfluxDB v2 every 10 minutes, sends alert emails when critical values change,
-and a monthly summary report. Successor of
+InfluxDB v2 (every INTERVAL_MINUTES, default 10), sends alert emails when
+critical values change, and a monthly summary report. Successor of
 [lacie-monitor](https://github.com/LeonardChrist/lacie-monitor), generalized so
 new values can be taught without touching code.
 
 ## How it works
 
 1. Every INTERVAL_MINUTES (default 10) all commands from config.yml run.
-2. Each command's stdout becomes a field under its name in the measurement
-   (default homelab, tagged with the host). Numeric output becomes a float,
-   anything else a string.
+2. Each command's stdout becomes a field under its name. Give every metric
+   a measurement: (ssd / lacie / battery / system ...); anything without one
+   falls back to the default (homelab) and will not show up in the
+   Grafana dashboard panels. Numeric output becomes a float, anything else a
+   string (string fields need Flux |> last() in Grafana, not aggregateWindow).
 3. Names with the alert prefix (default alert:) are additionally monitored:
    thresholds (warn_above, crit_above, warn_below, crit_below),
    ok_values, or the raw value itself define a status. A confirmed status
@@ -33,16 +36,17 @@ cp .env.example .env
 $EDITOR .env          # InfluxDB token/org, SMTP credentials
 $EDITOR config.yml    # fix the two /dev/disk/by-id/ device paths
 
-# dedicated network for the InfluxDB connection (once, on the host)
-docker network create influxnet
-
-# attach the InfluxDB container to it in its own compose stack, then create
-# the bucket (once)
+# create the bucket (once)
 influx bucket create -n homelab -r 0 --org your-org
 
 docker compose up -d --build
 docker logs -f homelab2influx
 ```
+
+The container runs with network_mode: host so h2i net can see the host
+interfaces (instead of the Docker bridge). Therefore INFLUX_URL must point at
+the host itself, e.g. http://127.0.0.1:8086 if InfluxDB publishes 8086 on the
+host. Docker DNS names like http://influxdb:8086 do NOT work in host mode.
 
 Test without the daemon:
 
@@ -71,7 +75,29 @@ config.yml short:
 | h2i maxglob PATTERN --div N | max over all matching files, e.g. --div 1000 for millidegrees |
 | h2i smart DEVICE FIELD [-t sat] | one value from smartctl --json |
 | h2i battery FIELD [-d BAT0] | percent status charging health voltage_v power_w |
+| h2i net [rx\|tx] [--iface NAME] | interface throughput in bytes/s (needs host network) |
+| h2i cpu | CPU usage percent (1s sample) |
+| h2i mem percent | RAM usage percent |
 | h2i probe DEVICE FIELD [--disks N] | LaCie RAID via SG_IO: raid_type raid_state disks disk_ok |
+
+## Grafana dashboard
+
+grafana-dashboard.json is written for Grafana 13's new v2 dashboard format
+(apiVersion dashboard.grafana.app/v2, metadata/spec/elements/GridLayout).
+Import via Dashboards -> Import. Notes:
+
+- The v2 validator is strict: threshold step values must be numbers (not
+  null), variables need filled current values, and there is no Row kind -
+  grouping is done via panel title prefixes.
+- String-valued metrics (battery_status, lacie_raid_state, lacie_raid_disks)
+  are queried with |> last(), not aggregateWindow.
+- Disk usage is measured via df on read-only bind mounts (/mnt/external and
+  /:/host in docker-compose.yml); a bind mount keeps the underlying
+  filesystem's stats.
+- The battery temperature lives at /sys/class/power_supply/BAT0/temp in
+  tenths of a degree Celsius (divide by 10).
+- YAML gotcha: inside double-quoted command strings, never escape $
+  ($ is an invalid YAML escape and crashes the container at startup).
 
 ## Configuration
 
