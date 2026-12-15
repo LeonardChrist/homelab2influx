@@ -110,13 +110,24 @@ def cmd_smart(args):
 
 
 def battery_read(dev):
+    """Read sysfs values; prefer energy_* and fall back to charge_*
+    (Apple/macSMC batteries expose charge_* instead of energy_*)."""
     base = f"/sys/class/power_supply/{dev}"
     d = {}
-    for k in ("capacity", "status", "energy_now", "energy_full",
-              "energy_full_design", "voltage_now", "current_now"):
+    for k in ("capacity", "status", "voltage_now", "current_now"):
         v = _read(f"{base}/{k}")
         if v is not None:
             d[k] = v
+    for key, alternatives in {
+        "now": ("energy_now", "charge_now"),
+        "full": ("energy_full", "charge_full"),
+        "full_design": ("energy_full_design", "charge_full_design"),
+    }.items():
+        for alt in alternatives:
+            v = _read(f"{base}/{alt}")
+            if v is not None:
+                d[key] = v
+                break
     return d
 
 
@@ -135,10 +146,10 @@ def cmd_battery(args):
         print(1 if d.get("status") == "Charging" else 0)
         return 0
     if f == "health":
-        ef, efd = d.get("energy_full"), d.get("energy_full_design")
-        if not ef or not efd:
+        full, fd = d.get("full"), d.get("full_design")
+        if not full or not fd:
             return _na()
-        print(round(float(ef) / float(efd) * 100, 1))
+        print(round(float(full) / float(fd) * 100, 1))
         return 0
     if f == "voltage_v":
         v = d.get("voltage_now")
