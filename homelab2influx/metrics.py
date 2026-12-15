@@ -1,6 +1,8 @@
+
 """Metric definitions (config.yml) and command execution.
 
-A metric is a name plus a shell command. The command's stdout is parsed:
+A metric is a name plus a shell command. An optional measurement
+key groups metrics by origin in InfluxDB (default: one shared measurement). The command's stdout is parsed:
 numeric output becomes a float field, anything else is used as a string
 field (first line only). Names starting with the alert prefix (default
 "alert:") are additionally monitored for state changes, which trigger
@@ -26,6 +28,7 @@ class Metric:
         if not self.command:
             raise ValueError(f"metric {raw}: command is required")
         self.unit = str(d.get("unit", "")).strip()
+        self.measurement = str(d.get("measurement", "")).strip()
         self.timeout = int(d.get("timeout", 120))
 
         def num(key):

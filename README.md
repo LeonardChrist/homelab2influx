@@ -1,3 +1,4 @@
+
 # homelab2influx
 
 Collects homelab metrics by running shell commands, writes the values to
@@ -99,6 +100,8 @@ Notes:
 
 - An alert metric without thresholds or ok_values uses the raw value as its
   status: any change sends a mail (use for booleans or enums).
+- measurement groups metrics by origin in InfluxDB (default: INFLUX_MEASUREMENT,
+  e.g. one "ssd" point with all SSD fields, one "lacie" point, ...).
 - timeout (seconds, default 120) can be set per metric.
 - Changing a command does not reset its alert state.
 

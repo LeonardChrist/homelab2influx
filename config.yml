@@ -1,4 +1,5 @@
 
+
 # homelab2influx metric definitions
 #
 # Every entry is: name + shell command. The command's stdout is written to
@@ -19,60 +20,75 @@ metrics:
     command: "h2i probe /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 raid_state"
     ok_values: ["Operational"]
   - name: lacie_raid_disks
+    measurement: lacie
     command: "h2i probe /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 disks"
   - name: alert:lacie_disk_ok
+    measurement: lacie
     command: "h2i probe /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 disk_ok"
     ok_values: ["1"]
 
   # --- LaCie SMART (combined view through the RAID bridge, -d sat; ---------
   #     SG_IO GET_RAID_STATUS probe confirmed working over Thunderbolt) -----
   - name: alert:lacie_smart_ok
+    measurement: lacie
     command: "h2i smart /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 smart_ok"
     ok_values: ["1"]
   - name: alert:lacie_temp_c
+    measurement: lacie
     command: "h2i smart /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 temp_c"
     unit: "C"
     warn_above: 50
     crit_above: 58
   - name: alert:lacie_reallocated
+    measurement: lacie
     command: "h2i smart /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 reallocated"
     warn_above: 4
   - name: alert:lacie_pending
+    measurement: lacie
     command: "h2i smart /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 pending"
     crit_above: 0
   - name: lacie_power_on_hours
+    measurement: lacie
     command: "h2i smart /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 power_on_hours"
     unit: "h"
   - name: lacie_bytes_written
+    measurement: lacie
     command: "h2i smart /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 bytes_written"
     unit: "bytes"
 
   # --- internal SATA SSD (MacBook Pro early 2013) --------------------------
   - name: alert:ssd_smart_ok
+    measurement: ssd
     command: "h2i smart /dev/disk/by-id/ata-APPLE_SSD_SM512E_S118NYAD151839 smart_ok"
     ok_values: ["1"]
   - name: alert:ssd_temp_c
+    measurement: ssd
     command: "h2i smart /dev/disk/by-id/ata-APPLE_SSD_SM512E_S118NYAD151839 temp_c"
     unit: "C"
     warn_above: 60
     crit_above: 70
   - name: alert:ssd_reallocated
+    measurement: ssd
     command: "h2i smart /dev/disk/by-id/ata-APPLE_SSD_SM512E_S118NYAD151839 reallocated"
     warn_above: 4
   - name: alert:ssd_pending
+    measurement: ssd
     command: "h2i smart /dev/disk/by-id/ata-APPLE_SSD_SM512E_S118NYAD151839 pending"
     crit_above: 0
   - name: ssd_power_on_hours
+    measurement: ssd
     command: "h2i smart /dev/disk/by-id/ata-APPLE_SSD_SM512E_S118NYAD151839 power_on_hours"
     unit: "h"
   # Apple SM512E (Samsung controller): no 241/242 write counters; attribute
   # 173 raw looks like the total bytes written counter (~859 GB seen 2026-12)
   - name: ssd_bytes_written
+    measurement: ssd
     command: "h2i smart /dev/disk/by-id/ata-APPLE_SSD_SM512E_S118NYAD151839 attr_173"
     unit: "bytes"
 
   # --- CPU / system temperature (applesmc / coretemp, millidegrees) -------
   - name: alert:cpu_temp_c
+    measurement: system
     command: "h2i maxglob '/sys/class/hwmon/hwmon*/temp*_input' --div 1000"
     unit: "C"
     warn_above: 85
@@ -80,19 +96,25 @@ metrics:
 
   # --- battery (MacBook Pro) ------------------------------------------------
   - name: battery_percent
+    measurement: battery
     command: "h2i battery percent"
     unit: "%"
   - name: battery_status
+    measurement: battery
     command: "h2i battery status"
   - name: battery_charging
+    measurement: battery
     command: "h2i battery charging"
   - name: battery_health
+    measurement: battery
     command: "h2i battery health"
     unit: "%"
   - name: battery_voltage_v
+    measurement: battery
     command: "h2i battery voltage_v"
     unit: "V"
   - name: battery_power_w
+    measurement: battery
     command: "h2i battery power_w"
     unit: "W"
 

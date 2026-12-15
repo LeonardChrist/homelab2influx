@@ -1,3 +1,4 @@
+
 """InfluxDB v2 writer."""
 import os
 
@@ -18,17 +19,24 @@ class Writer:
                                      org=settings.get("INFLUX_ORG"), timeout=30_000)
         self.api = self.client.write_api(write_options=SYNCHRONOUS)
 
-    def write(self, fields):
+    def write(self, fields, measurement=None):
         """fields: {name: float|int|str} -> one point, tag host."""
-        pt = Point(self.measurement).tag("host", self.host)
-        for k, v in fields.items():
-            if isinstance(v, bool):
-                pt.field(k, v)
-            elif isinstance(v, (int, float)):
-                pt.field(k, float(v))
-            else:
-                pt.field(k, str(v))
-        self.api.write(bucket=self.bucket, record=pt)
+        self.write_groups({measurement or self.measurement: fields})
+
+    def write_groups(self, groups):
+        """groups: {measurement: {field: value}} -> one point per measurement."""
+        for meas, fields in groups.items():
+            if not fields:
+                continue
+            pt = Point(meas).tag("host", self.host)
+            for k, v in fields.items():
+                if isinstance(v, bool):
+                    pt.field(k, v)
+                elif isinstance(v, (int, float)):
+                    pt.field(k, float(v))
+                else:
+                    pt.field(k, str(v))
+            self.api.write(bucket=self.bucket, record=pt)
 
     def close(self):
         self.api.close()

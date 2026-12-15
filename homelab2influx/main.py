@@ -1,3 +1,4 @@
+
 """homelab2influx: collect metrics, write InfluxDB, alert on changes, monthly report."""
 import argparse
 import datetime as dt
@@ -99,15 +100,16 @@ def collect(mlist):
 
 def cycle(settings, mlist, store, writer, notify=True):
     results = collect(mlist)
-    fields = {}
+    groups = {}
     for m, r in results:
         if r["ok"]:
-            fields[m.field] = r["value"]
+            groups.setdefault(m.measurement or writer.measurement if writer
+                             else m.measurement or "homelab", {})[m.field] = r["value"]
             store.add_sample(m.field, r["value"])
         else:
             log(f"WARNING: metric {m.name} failed: {r['error']}")
-    if fields and writer:
-        writer.write(fields)
+    if groups and writer:
+        writer.write_groups(groups)
     events = []
     for m, r in results:
         if not m.is_alert:
@@ -165,9 +167,11 @@ def cmd_run(settings, mlist, store, args):
 
 def cmd_once(settings, mlist, store, args):
     writer = None if args.no_influx else influxw.Writer(settings)
-    fields, events = cycle(settings, mlist, store, writer, notify=not args.no_email)
-    for k, v in fields.items():
-        print(f"{k}: {v}")
+    groups, events = cycle(settings, mlist, store, writer, notify=not args.no_email)
+    for meas, fields in sorted(groups.items()):
+        print(f"[{meas}]")
+        for k, v in fields.items():
+            print(f"  {k}: {v}")
     if events:
         print("alerts:", ", ".join(f"{m.name}: {o}->{n}" for m, (o, n) in events))
     return 0
