@@ -107,12 +107,10 @@ metrics:
     unit: "bytes"
 
   # --- CPU / system temperature (applesmc / coretemp, millidegrees) -------
-  - name: alert:cpu_temp_c
+  - name: cpu_temp_c
     measurement: system
     command: "h2i maxglob '/sys/class/hwmon/hwmon*/temp*_input' --div 1000"
     unit: "C"
-    warn_above: 85
-    crit_above: 95
   - name: cpu_usage_percent
     measurement: system
     command: "h2i cpu"
