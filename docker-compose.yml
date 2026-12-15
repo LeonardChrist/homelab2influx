@@ -3,8 +3,6 @@ services:
     build: .
     container_name: homelab2influx
     restart: unless-stopped
-    depends_on:
-      - nothing
     env_file: .env
     environment:
       TZ: Europe/Berlin
