@@ -138,9 +138,12 @@ metrics:
     measurement: battery
     command: "h2i battery percent"
     unit: "%"
-  - name: battery_status
+  # Discharging means the always-plugged-in server lost external power
+  # (PSU, socket or MagSafe issue); any status outside ok_values alerts.
+  - name: alert:battery_status
     measurement: battery
     command: "h2i battery status"
+    ok_values: ["Charging", "Full", "Not charging"]
   - name: battery_charging
     measurement: battery
     command: "h2i battery charging"
