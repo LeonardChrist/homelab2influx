@@ -43,7 +43,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -143,7 +143,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -217,7 +217,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -325,7 +325,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -433,7 +433,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -541,7 +541,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -649,7 +649,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -753,7 +753,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -826,7 +826,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -918,7 +918,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -1000,7 +1000,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -1108,7 +1108,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -1216,7 +1216,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -1324,7 +1324,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -1416,7 +1416,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -1498,7 +1498,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -1606,7 +1606,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -1714,7 +1714,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -1822,7 +1822,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -1930,7 +1930,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -2038,7 +2038,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -2146,7 +2146,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -2165,7 +2165,7 @@
                     "hidden": false,
                     "query": {
                       "datasource": {
-                        "name": "influxdb"
+                        "name": "${datasource}"
                       },
                       "group": "influxdb",
                       "kind": "DataQuery",
@@ -2581,6 +2581,60 @@
       "timezone": "browser",
       "to": "now"
     },
-    "title": "Homelab (Dalaran)"
+    "title": "Homelab (Dalaran)",
+    "variables": [
+      {
+        "kind": "DatasourceVariable",
+        "spec": {
+          "allowCustomValue": false,
+          "current": {
+            "text": "influxdb",
+            "value": "eg6lj1z8acbnkd"
+          },
+          "hide": "inControlsMenu",
+          "includeAll": false,
+          "label": "InfluxDB",
+          "multi": false,
+          "name": "datasource",
+          "options": [],
+          "pluginId": "influxdb",
+          "refresh": "onDashboardLoad",
+          "regex": "",
+          "skipUrlSync": false
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "allValue": ".*",
+          "allowCustomValue": false,
+          "current": {
+            "text": "All",
+            "value": "$__all"
+          },
+          "hide": "dontHide",
+          "includeAll": true,
+          "multi": false,
+          "name": "host",
+          "options": [],
+          "query": {
+            "datasource": {
+              "name": "${datasource}"
+            },
+            "group": "influxdb",
+            "kind": "DataQuery",
+            "spec": {
+              "query": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"homelab\", tag: \"host\")"
+            },
+            "version": "v0"
+          },
+          "refresh": "onDashboardLoad",
+          "regex": "",
+          "regexApplyTo": "value",
+          "skipUrlSync": false,
+          "sort": "alphabeticalCaseInsensitiveAsc"
+        }
+      }
+    ]
   }
 }
