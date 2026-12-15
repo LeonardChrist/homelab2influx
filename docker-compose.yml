@@ -25,7 +25,6 @@ volumes:
 networks:
   influxnet:
     external: true
-    # Must match the network of the InfluxDB container. Check with:
-    #   docker network ls
-    # The node-red stack usually names it like "node-red_node-red-network".
-    name: node-red_node-red-network
+    # create once with: docker network create influxnet
+    # and attach the InfluxDB container to it in its own compose stack
+    name: influxnet
