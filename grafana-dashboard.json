@@ -1284,7 +1284,7 @@
           "type": "datasource",
           "uid": "${DS_INFLUX_HOMELAB}"
         },
-        "query": "import \"influxdata/influxdb/schema\"\\n\\nschema.tagValues(bucket: \"homelab\", tag: \"host\")",
+        "query": "import \"influxdata/influxdb/schema\"\n\nschema.tagValues(bucket: \"homelab\", tag: \"host\")",
         "refId": "InfluxDB-host-Variable-Liquid-Query",
         "refresh": 1,
         "regex": "",
