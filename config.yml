@@ -5,6 +5,7 @@
 
 
 
+
 # homelab2influx metric definitions
 #
 # Every entry is: name + shell command. The command's stdout is written to
@@ -154,6 +155,11 @@ metrics:
     measurement: battery
     command: "h2i battery power_w"
     unit: "W"
+  # BAT0/temp is in tenths of a degree Celsius (319 -> 31.9 C)
+  - name: battery_temp_c
+    measurement: battery
+    command: "awk '{printf \"%.1f\", \$1/10}' /sys/class/power_supply/BAT0/temp"
+    unit: "C"
 
   # --- free-form examples ----------------------------------------------------
   # - name: alert:laCie_mounted
