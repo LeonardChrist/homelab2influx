@@ -1,0 +1,33 @@
+services:
+  homelab2influx:
+    build: .
+    container_name: homelab2influx
+    restart: unless-stopped
+    depends_on:
+      - nothing
+    env_file: .env
+    environment:
+      TZ: Europe/Berlin
+      CONFIG_PATH: /config/config.yml
+      DATA_DIR: /data
+    volumes:
+      - ./config.yml:/config/config.yml:ro
+      - h2i-data:/data
+      # /run/udev gives smartctl stable by-id names; /dev access needs privileged
+      - /run/udev:/run/udev:ro
+      - /dev:/dev
+    # needed for smartctl on /dev/sd* and the SG_IO RAID probe on the LaCie
+    privileged: true
+    networks:
+      - influxnet
+
+volumes:
+  h2i-data:
+
+networks:
+  influxnet:
+    external: true
+    # Must match the network of the InfluxDB container. Check with:
+    #   docker network ls
+    # The node-red stack usually names it like "node-red_node-red-network".
+    name: node-red_node-red-network

@@ -1,0 +1,101 @@
+# homelab2influx metric definitions
+#
+# Every entry is: name + shell command. The command's stdout is written to
+# InfluxDB as a field under the name. Numeric output becomes a float, anything
+# else is used as a string (first line).
+#
+# Names starting with the alert prefix (default "alert:", see .env) are
+# additionally monitored: thresholds (warn_above/crit_above/warn_below/
+# crit_below), ok_values, or the raw value itself define a status; a confirmed
+# status change sends an email.
+#
+# Adjust the two device paths first (ls -l /dev/disk/by-id/):
+#   LACIE: the LaCie entry without -part suffix (USB)
+#   SSD:   the internal SATA SSD (ata-...)
+
+metrics:
+  # --- LaCie Rugged RAID (external, via SG_IO vendor probe) ---------------
+  - name: alert:lacie_raid_state
+    command: "h2i probe /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME raid_state"
+    ok_values: ["Operational"]
+  - name: lacie_raid_disks
+    command: "h2i probe /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME disks"
+  - name: alert:lacie_disk_ok
+    command: "h2i probe /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME disk_ok"
+    ok_values: ["1"]
+
+  # --- LaCie SMART (combined view through the RAID bridge, -d sat) ---------
+  - name: alert:lacie_smart_ok
+    command: "h2i smart /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME smart_ok"
+    ok_values: ["1"]
+  - name: alert:lacie_temp_c
+    command: "h2i smart /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME temp_c"
+    unit: "C"
+    warn_above: 50
+    crit_above: 58
+  - name: alert:lacie_reallocated
+    command: "h2i smart /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME reallocated"
+    warn_above: 4
+  - name: alert:lacie_pending
+    command: "h2i smart /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME pending"
+    crit_above: 0
+  - name: lacie_power_on_hours
+    command: "h2i smart /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME power_on_hours"
+    unit: "h"
+  - name: lacie_bytes_written
+    command: "h2i smart /dev/disk/by-id/usb-LaCie_Rugged_RAID_CHANGE_ME bytes_written"
+    unit: "bytes"
+
+  # --- internal SATA SSD (MacBook Pro early 2013) --------------------------
+  - name: alert:ssd_smart_ok
+    command: "h2i smart /dev/disk/by-id/ata-CHANGE_ME smart_ok"
+    ok_values: ["1"]
+  - name: alert:ssd_temp_c
+    command: "h2i smart /dev/disk/by-id/ata-CHANGE_ME temp_c"
+    unit: "C"
+    warn_above: 60
+    crit_above: 70
+  - name: alert:ssd_reallocated
+    command: "h2i smart /dev/disk/by-id/ata-CHANGE_ME reallocated"
+    warn_above: 4
+  - name: alert:ssd_pending
+    command: "h2i smart /dev/disk/by-id/ata-CHANGE_ME pending"
+    crit_above: 0
+  - name: ssd_power_on_hours
+    command: "h2i smart /dev/disk/by-id/ata-CHANGE_ME power_on_hours"
+    unit: "h"
+  - name: ssd_bytes_written
+    command: "h2i smart /dev/disk/by-id/ata-CHANGE_ME bytes_written"
+    unit: "bytes"
+
+  # --- CPU / system temperature (applesmc / coretemp, millidegrees) -------
+  - name: alert:cpu_temp_c
+    command: "h2i maxglob '/sys/class/hwmon/hwmon*/temp*_input' --div 1000"
+    unit: "C"
+    warn_above: 85
+    crit_above: 95
+
+  # --- battery (MacBook Pro) ------------------------------------------------
+  - name: battery_percent
+    command: "h2i battery percent"
+    unit: "%"
+  - name: battery_status
+    command: "h2i battery status"
+  - name: battery_charging
+    command: "h2i battery charging"
+  - name: battery_health
+    command: "h2i battery health"
+    unit: "%"
+  - name: battery_voltage_v
+    command: "h2i battery voltage_v"
+    unit: "V"
+  - name: battery_power_w
+    command: "h2i battery power_w"
+    unit: "W"
+
+  # --- free-form examples ----------------------------------------------------
+  # - name: alert:laCie_mounted
+  #   command: "h2i cat /proc/mounts | grep -c '/mnt/external' || true"
+  #   ok_values: ["1"]
+  # - name: load_1m
+  #   command: "cat /proc/loadavg | cut -d' ' -f1"
