@@ -158,10 +158,12 @@ metrics:
     command: "h2i battery power_w"
     unit: "W"
   # BAT0/temp is in tenths of a degree Celsius (319 -> 31.9 C)
-  - name: battery_temp_c
+  - name: alert:battery_temp_c
     measurement: battery
     command: "awk '{printf \"%.1f\", $1/10}' /sys/class/power_supply/BAT0/temp"
     unit: "C"
+    warn_above: 45
+    crit_above: 55
 
   # --- free-form examples ----------------------------------------------------
   # - name: alert:laCie_mounted
