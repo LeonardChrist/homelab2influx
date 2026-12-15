@@ -1522,44 +1522,44 @@
                   },
                   "mappings": [
                     {
+                      "type": "regex",
                       "options": {
-                        "pattern": ".*Discharging.*"
-                      },
-                      "result": {
-                        "color": "red",
-                        "index": 0
-                      },
-                      "type": "regex"
+                        "pattern": ".*Discharging.*",
+                        "result": {
+                          "color": "red",
+                          "index": 0
+                        }
+                      }
                     },
                     {
+                      "type": "regex",
                       "options": {
-                        "pattern": ".*Not charging.*"
-                      },
-                      "result": {
-                        "color": "yellow",
-                        "index": 1
-                      },
-                      "type": "regex"
+                        "pattern": ".*Not charging.*",
+                        "result": {
+                          "color": "yellow",
+                          "index": 1
+                        }
+                      }
                     },
                     {
+                      "type": "regex",
                       "options": {
-                        "pattern": ".*Full.*"
-                      },
-                      "result": {
-                        "color": "green",
-                        "index": 2
-                      },
-                      "type": "regex"
+                        "pattern": ".*Full.*",
+                        "result": {
+                          "color": "green",
+                          "index": 2
+                        }
+                      }
                     },
                     {
+                      "type": "regex",
                       "options": {
-                        "pattern": ".*Charging.*"
-                      },
-                      "result": {
-                        "color": "green",
-                        "index": 3
-                      },
-                      "type": "regex"
+                        "pattern": ".*Charging.*",
+                        "result": {
+                          "color": "green",
+                          "index": 3
+                        }
+                      }
                     }
                   ],
                   "thresholds": {
