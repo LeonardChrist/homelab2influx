@@ -49,7 +49,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"battery\" and r._field == \"battery_status\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"battery\" and r._field == \"battery_status\")\n  |> last()",
                         "legendFormat": "Status"
                       }
                     },
@@ -130,80 +130,6 @@
           }
         }
       },
-      "panel-batt-health": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "group": "influxdb",
-                      "kind": "DataQuery",
-                      "version": "v0",
-                      "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"battery\" and r._field == \"battery_health\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
-                        "legendFormat": "Health"
-                      }
-                    },
-                    "refId": "A"
-                  }
-                }
-              ],
-              "queryOptions": {},
-              "transformations": []
-            }
-          },
-          "description": "",
-          "id": 2,
-          "links": [],
-          "title": "Batterie: Health (%)",
-          "vizConfig": {
-            "group": "stat",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": null
-                      }
-                    ]
-                  },
-                  "unit": "percent"
-                },
-                "overrides": []
-              },
-              "options": {
-                "colorMode": "background",
-                "graphMode": "area",
-                "textMode": "auto",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                }
-              }
-            },
-            "version": "13.3.2"
-          }
-        }
-      },
       "panel-batt-percent": {
         "kind": "Panel",
         "spec": {
@@ -223,7 +149,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"battery\" and r._field == \"battery_percent\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"battery\" and r._field == \"battery_percent\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "Ladestand"
                       }
                     },
@@ -236,7 +162,7 @@
             }
           },
           "description": "",
-          "id": 3,
+          "id": 2,
           "links": [],
           "title": "Batterie: Ladestand (%)",
           "vizConfig": {
@@ -258,6 +184,8 @@
                     ]
                   },
                   "unit": "percent",
+                  "min": 0,
+                  "max": 100,
                   "custom": {
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
@@ -331,7 +259,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"battery\" and r._field == \"battery_voltage_v\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"battery\" and r._field == \"battery_voltage_v\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "Spannung"
                       }
                     },
@@ -344,7 +272,7 @@
             }
           },
           "description": "",
-          "id": 4,
+          "id": 3,
           "links": [],
           "title": "Batterie: Spannung (V)",
           "vizConfig": {
@@ -397,7 +325,10 @@
                     },
                     "thresholdsStyle": {
                       "mode": "off"
-                    }
+                    },
+                    "axisSoftMin": 6,
+                    "axisSoftMax": 9,
+                    "axisLabel": "V (3S Li-Poly)"
                   }
                 },
                 "overrides": []
@@ -439,7 +370,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"battery\" and r._field == \"battery_power_w\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"battery\" and r._field == \"battery_power_w\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "Leistung"
                       }
                     },
@@ -452,7 +383,7 @@
             }
           },
           "description": "",
-          "id": 5,
+          "id": 4,
           "links": [],
           "title": "Batterie: Leistung (W)",
           "vizConfig": {
@@ -547,7 +478,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"battery\" and r._field == \"battery_temp_c\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"battery\" and r._field == \"battery_temp_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "Temp"
                       }
                     },
@@ -560,7 +491,7 @@
             }
           },
           "description": "",
-          "id": 6,
+          "id": 5,
           "links": [],
           "title": "Batterie: Temperatur (C)",
           "vizConfig": {
@@ -613,7 +544,10 @@
                     },
                     "thresholdsStyle": {
                       "mode": "off"
-                    }
+                    },
+                    "axisSoftMin": 20,
+                    "axisSoftMax": 60,
+                    "axisLabel": "Grad Celsius"
                   }
                 },
                 "overrides": []
@@ -655,7 +589,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_raid_state\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_raid_state\")\n  |> last()",
                         "legendFormat": "RAID"
                       }
                     },
@@ -668,7 +602,7 @@
             }
           },
           "description": "",
-          "id": 7,
+          "id": 6,
           "links": [],
           "title": "LaCie: RAID State",
           "vizConfig": {
@@ -759,7 +693,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_raid_disks\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_raid_disks\")\n  |> last()",
                         "legendFormat": "Disks"
                       }
                     },
@@ -772,7 +706,7 @@
             }
           },
           "description": "",
-          "id": 8,
+          "id": 7,
           "links": [],
           "title": "LaCie: Disks",
           "vizConfig": {
@@ -832,7 +766,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_smart_ok\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_smart_ok\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "SMART"
                       }
                     },
@@ -845,7 +779,7 @@
             }
           },
           "description": "",
-          "id": 9,
+          "id": 8,
           "links": [],
           "title": "LaCie: SMART",
           "vizConfig": {
@@ -924,8 +858,8 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_disk_usage_percent\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
-                        "legendFormat": "Usage"
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_disk_used_bytes\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "legendFormat": "Belegt"
                       }
                     },
                     "refId": "A"
@@ -937,11 +871,11 @@
             }
           },
           "description": "",
-          "id": 10,
+          "id": 9,
           "links": [],
-          "title": "LaCie: Disk Usage (%)",
+          "title": "LaCie: Belegung (GB, Limit 2,5 TB)",
           "vizConfig": {
-            "group": "stat",
+            "group": "timeseries",
             "kind": "VizConfig",
             "spec": {
               "fieldConfig": {
@@ -958,28 +892,65 @@
                       },
                       {
                         "color": "orange",
-                        "value": 75
+                        "value": 1875000000000
                       },
                       {
                         "color": "red",
-                        "value": 90
+                        "value": 2250000000000
                       }
                     ]
                   },
-                  "unit": "percent"
+                  "unit": "bytes",
+                  "min": 0,
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "never",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    },
+                    "axisSoftMax": 2500000000000,
+                    "axisLabel": "Belegt (Limit 2,5 TB)"
+                  }
                 },
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
-                "graphMode": "area",
-                "textMode": "auto",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true,
+                  "calcs": []
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
                 }
               }
             },
@@ -1006,7 +977,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_temp_c\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_temp_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "Temp"
                       }
                     },
@@ -1019,7 +990,7 @@
             }
           },
           "description": "",
-          "id": 11,
+          "id": 10,
           "links": [],
           "title": "LaCie: Temperatur (C)",
           "vizConfig": {
@@ -1072,7 +1043,10 @@
                     },
                     "thresholdsStyle": {
                       "mode": "off"
-                    }
+                    },
+                    "axisSoftMin": 20,
+                    "axisSoftMax": 60,
+                    "axisLabel": "Grad Celsius"
                   }
                 },
                 "overrides": []
@@ -1114,7 +1088,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_bytes_written\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_bytes_written\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "Bytes Written"
                       }
                     },
@@ -1127,7 +1101,7 @@
             }
           },
           "description": "",
-          "id": 12,
+          "id": 11,
           "links": [],
           "title": "LaCie: Bytes Written",
           "vizConfig": {
@@ -1149,6 +1123,7 @@
                     ]
                   },
                   "unit": "bytes",
+                  "min": 0,
                   "custom": {
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
@@ -1222,7 +1197,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_power_on_hours\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_power_on_hours\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "Power On Hours"
                       }
                     },
@@ -1235,7 +1210,7 @@
             }
           },
           "description": "",
-          "id": 13,
+          "id": 12,
           "links": [],
           "title": "LaCie: Power On Hours",
           "vizConfig": {
@@ -1257,6 +1232,7 @@
                     ]
                   },
                   "unit": "short",
+                  "min": 0,
                   "custom": {
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
@@ -1330,7 +1306,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_smart_ok\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_smart_ok\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "SMART"
                       }
                     },
@@ -1343,7 +1319,7 @@
             }
           },
           "description": "",
-          "id": 14,
+          "id": 13,
           "links": [],
           "title": "SSD: SMART",
           "vizConfig": {
@@ -1422,7 +1398,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_disk_usage_percent\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_disk_usage_percent\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "Usage"
                       }
                     },
@@ -1435,7 +1411,7 @@
             }
           },
           "description": "",
-          "id": 15,
+          "id": 14,
           "links": [],
           "title": "SSD: Disk Usage (%)",
           "vizConfig": {
@@ -1504,7 +1480,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_temp_c\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_temp_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "Temp"
                       }
                     },
@@ -1517,7 +1493,7 @@
             }
           },
           "description": "",
-          "id": 16,
+          "id": 15,
           "links": [],
           "title": "SSD: Temperatur (C)",
           "vizConfig": {
@@ -1570,7 +1546,10 @@
                     },
                     "thresholdsStyle": {
                       "mode": "off"
-                    }
+                    },
+                    "axisSoftMin": 20,
+                    "axisSoftMax": 60,
+                    "axisLabel": "Grad Celsius"
                   }
                 },
                 "overrides": []
@@ -1612,7 +1591,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_bytes_written\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_bytes_written\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "Bytes Written"
                       }
                     },
@@ -1625,7 +1604,7 @@
             }
           },
           "description": "",
-          "id": 17,
+          "id": 16,
           "links": [],
           "title": "SSD: Bytes Written",
           "vizConfig": {
@@ -1647,6 +1626,7 @@
                     ]
                   },
                   "unit": "bytes",
+                  "min": 0,
                   "custom": {
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
@@ -1720,7 +1700,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_power_on_hours\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_power_on_hours\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "Power On Hours"
                       }
                     },
@@ -1733,7 +1713,7 @@
             }
           },
           "description": "",
-          "id": 18,
+          "id": 17,
           "links": [],
           "title": "SSD: Power On Hours",
           "vizConfig": {
@@ -1755,6 +1735,7 @@
                     ]
                   },
                   "unit": "short",
+                  "min": 0,
                   "custom": {
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
@@ -1828,7 +1809,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"cpu_temp_c\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"cpu_temp_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "CPU Temp"
                       }
                     },
@@ -1841,7 +1822,7 @@
             }
           },
           "description": "",
-          "id": 19,
+          "id": 18,
           "links": [],
           "title": "System: CPU Temperatur (C)",
           "vizConfig": {
@@ -1894,7 +1875,10 @@
                     },
                     "thresholdsStyle": {
                       "mode": "off"
-                    }
+                    },
+                    "axisSoftMin": 20,
+                    "axisSoftMax": 60,
+                    "axisLabel": "Grad Celsius"
                   }
                 },
                 "overrides": []
@@ -1936,7 +1920,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"cpu_usage_percent\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"cpu_usage_percent\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "CPU"
                       }
                     },
@@ -1949,7 +1933,7 @@
             }
           },
           "description": "",
-          "id": 20,
+          "id": 19,
           "links": [],
           "title": "System: CPU Auslastung (%)",
           "vizConfig": {
@@ -1971,6 +1955,8 @@
                     ]
                   },
                   "unit": "percent",
+                  "min": 0,
+                  "max": 100,
                   "custom": {
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
@@ -2044,7 +2030,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"ram_usage_percent\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"ram_usage_percent\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "RAM"
                       }
                     },
@@ -2057,7 +2043,7 @@
             }
           },
           "description": "",
-          "id": 21,
+          "id": 20,
           "links": [],
           "title": "System: RAM Auslastung (%)",
           "vizConfig": {
@@ -2079,6 +2065,8 @@
                     ]
                   },
                   "unit": "percent",
+                  "min": 0,
+                  "max": 100,
                   "custom": {
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
@@ -2152,7 +2140,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"net_rx_bytes\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"net_rx_bytes\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "RX"
                       }
                     },
@@ -2171,7 +2159,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"net_tx_bytes\" and r.host =~ /^${host}$/)\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"net_tx_bytes\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "TX"
                       }
                     },
@@ -2184,7 +2172,7 @@
             }
           },
           "description": "",
-          "id": 22,
+          "id": 21,
           "links": [],
           "title": "System: Netzwerk RX/TX (Bytes/s)",
           "vizConfig": {
@@ -2206,6 +2194,7 @@
                     ]
                   },
                   "unit": "Bps",
+                  "min": 0,
                   "custom": {
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
@@ -2316,22 +2305,9 @@
                   "spec": {
                     "element": {
                       "kind": "ElementReference",
-                      "name": "panel-batt-health"
-                    },
-                    "x": 5,
-                    "y": 0,
-                    "width": 5,
-                    "height": 5
-                  }
-                },
-                {
-                  "kind": "GridLayoutItem",
-                  "spec": {
-                    "element": {
-                      "kind": "ElementReference",
                       "name": "panel-batt-percent"
                     },
-                    "x": 10,
+                    "x": 5,
                     "y": 0,
                     "width": 7,
                     "height": 8
@@ -2344,9 +2320,9 @@
                       "kind": "ElementReference",
                       "name": "panel-batt-voltage"
                     },
-                    "x": 17,
+                    "x": 12,
                     "y": 0,
-                    "width": 7,
+                    "width": 6,
                     "height": 8
                   }
                 },
@@ -2357,9 +2333,9 @@
                       "kind": "ElementReference",
                       "name": "panel-batt-power"
                     },
-                    "x": 0,
-                    "y": 8,
-                    "width": 8,
+                    "x": 18,
+                    "y": 0,
+                    "width": 6,
                     "height": 8
                   }
                 },
@@ -2370,7 +2346,7 @@
                       "kind": "ElementReference",
                       "name": "panel-batt-temp"
                     },
-                    "x": 8,
+                    "x": 0,
                     "y": 8,
                     "width": 8,
                     "height": 8
@@ -2436,8 +2412,8 @@
                     },
                     "x": 16,
                     "y": 0,
-                    "width": 4,
-                    "height": 5
+                    "width": 8,
+                    "height": 8
                   }
                 },
                 {
@@ -2447,9 +2423,9 @@
                       "kind": "ElementReference",
                       "name": "panel-lacie-temp"
                     },
-                    "x": 20,
-                    "y": 0,
-                    "width": 4,
+                    "x": 0,
+                    "y": 8,
+                    "width": 6,
                     "height": 8
                   }
                 },
@@ -2460,9 +2436,9 @@
                       "kind": "ElementReference",
                       "name": "panel-lacie-written"
                     },
-                    "x": 0,
+                    "x": 6,
                     "y": 8,
-                    "width": 8,
+                    "width": 6,
                     "height": 8
                   }
                 },
@@ -2473,9 +2449,9 @@
                       "kind": "ElementReference",
                       "name": "panel-lacie-hours"
                     },
-                    "x": 8,
+                    "x": 12,
                     "y": 8,
-                    "width": 8,
+                    "width": 6,
                     "height": 8
                   }
                 }

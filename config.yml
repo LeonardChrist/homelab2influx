@@ -4,6 +4,7 @@
 
 
 
+
 # homelab2influx metric definitions
 #
 # Every entry is: name + shell command. The command's stdout is written to
@@ -21,6 +22,7 @@
 metrics:
   # --- LaCie Rugged RAID (external, via SG_IO vendor probe) ---------------
   - name: alert:lacie_raid_state
+    measurement: lacie
     command: "h2i probe /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 raid_state"
     ok_values: ["Operational"]
   - name: lacie_raid_disks
@@ -58,6 +60,10 @@ metrics:
   - name: lacie_bytes_written
     measurement: lacie
     command: "h2i smart /dev/disk/by-id/ata-LaCie_Rugged_RAID_1_X5mgLtY375 bytes_written"
+    unit: "bytes"
+  - name: lacie_disk_used_bytes
+    measurement: lacie
+    command: "df -B1 -P /mnt/external | awk 'END{print $3}'"
     unit: "bytes"
   - name: lacie_disk_usage_percent
     measurement: lacie
