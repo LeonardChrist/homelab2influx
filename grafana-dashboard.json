@@ -204,7 +204,8 @@
                     },
                     "thresholdsStyle": {
                       "mode": "off"
-                    }
+                    },
+                    "axisSoftMin": 0
                   },
                   "min": 0,
                   "thresholds": {
@@ -224,7 +225,8 @@
                       }
                     ]
                   },
-                  "unit": "bytes"
+                  "unit": "bytes",
+                  "max": 2500000000000
                 },
                 "overrides": []
               },
