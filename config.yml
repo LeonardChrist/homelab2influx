@@ -133,10 +133,12 @@ metrics:
     unit: "B/s"
 
   # --- battery (MacBook Pro) ------------------------------------------------
-  - name: battery_percent
+  - name: alert:battery_percent
     measurement: battery
     command: "h2i battery percent"
     unit: "%"
+    warn_below: 40
+    crit_below: 20
   # Discharging means the always-plugged-in server lost external power
   # (PSU, socket or MagSafe issue); any status outside ok_values alerts.
   - name: alert:battery_status
