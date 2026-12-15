@@ -30,349 +30,6 @@
     "description": "Homelab-Server Dalaran: Schnelluebersicht + Details (Bucket homelab, homelab2influx)",
     "editable": true,
     "elements": {
-      "ov-batt-status": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "group": "influxdb",
-                      "kind": "DataQuery",
-                      "version": "v0",
-                      "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"battery\" and r._field == \"battery_status\")\n  |> last()\n  |> map(fn: (r) => ({ r with _value: if r._value == \"Charging\" then 1 else if r._value == \"Full\" then 2 else if r._value == \"Discharging\" then 3 else if r._value == \"Not charging\" then 4 else 0 }))",
-                        "legendFormat": "Status"
-                      }
-                    },
-                    "refId": "A"
-                  }
-                }
-              ],
-              "queryOptions": {},
-              "transformations": []
-            }
-          },
-          "description": "",
-          "id": 1,
-          "links": [],
-          "title": "Batterie",
-          "vizConfig": {
-            "group": "stat",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": 0
-                      }
-                    ]
-                  },
-                  "mappings": [
-                    {
-                      "type": "value",
-                      "options": {
-                        "0": {
-                          "text": "Unknown",
-                          "color": "yellow"
-                        },
-                        "1": {
-                          "text": "Charging",
-                          "color": "green"
-                        },
-                        "2": {
-                          "text": "Full",
-                          "color": "green"
-                        },
-                        "3": {
-                          "text": "Discharging",
-                          "color": "blue"
-                        },
-                        "4": {
-                          "text": "Not charging",
-                          "color": "orange"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "overrides": []
-              },
-              "options": {
-                "colorMode": "background",
-                "graphMode": "area",
-                "textMode": "auto",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                }
-              }
-            },
-            "version": "13.3.2"
-          }
-        }
-      },
-      "ov-lacie-smart": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "group": "influxdb",
-                      "kind": "DataQuery",
-                      "version": "v0",
-                      "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_smart_ok\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
-                        "legendFormat": "SMART"
-                      }
-                    },
-                    "refId": "A"
-                  }
-                }
-              ],
-              "queryOptions": {},
-              "transformations": []
-            }
-          },
-          "description": "",
-          "id": 2,
-          "links": [],
-          "title": "LaCie SMART",
-          "vizConfig": {
-            "group": "stat",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": 0
-                      }
-                    ]
-                  },
-                  "mappings": [
-                    {
-                      "type": "value",
-                      "options": {
-                        "0": {
-                          "text": "FAILED",
-                          "color": "red"
-                        },
-                        "1": {
-                          "text": "OK",
-                          "color": "green"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "overrides": []
-              },
-              "options": {
-                "colorMode": "background",
-                "graphMode": "area",
-                "textMode": "auto",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                }
-              }
-            },
-            "version": "13.3.2"
-          }
-        }
-      },
-      "ov-lacie-disks": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "group": "influxdb",
-                      "kind": "DataQuery",
-                      "version": "v0",
-                      "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_raid_disks\")\n  |> last()\n  |> map(fn: (r) => ({ r with _value: if r._value == \"1\" then 1 else if r._value == \"2\" then 2 else if r._value == \"3\" then 3 else if r._value == \"4\" then 4 else 0 }))",
-                        "legendFormat": "Disks"
-                      }
-                    },
-                    "refId": "A"
-                  }
-                }
-              ],
-              "queryOptions": {},
-              "transformations": []
-            }
-          },
-          "description": "",
-          "id": 3,
-          "links": [],
-          "title": "LaCie Disks",
-          "vizConfig": {
-            "group": "stat",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": 0
-                      }
-                    ]
-                  }
-                },
-                "overrides": []
-              },
-              "options": {
-                "colorMode": "background",
-                "graphMode": "area",
-                "textMode": "auto",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                }
-              }
-            },
-            "version": "13.3.2"
-          }
-        }
-      },
-      "ov-lacie-usage": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "group": "influxdb",
-                      "kind": "DataQuery",
-                      "version": "v0",
-                      "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_disk_usage_percent\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
-                        "legendFormat": "Usage"
-                      }
-                    },
-                    "refId": "A"
-                  }
-                }
-              ],
-              "queryOptions": {},
-              "transformations": []
-            }
-          },
-          "description": "",
-          "id": 4,
-          "links": [],
-          "title": "LaCie Usage",
-          "vizConfig": {
-            "group": "stat",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "orange",
-                        "value": 75
-                      },
-                      {
-                        "color": "red",
-                        "value": 90
-                      }
-                    ]
-                  },
-                  "unit": "percent"
-                },
-                "overrides": []
-              },
-              "options": {
-                "colorMode": "background",
-                "graphMode": "area",
-                "textMode": "auto",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                }
-              }
-            },
-            "version": "13.3.2"
-          }
-        }
-      },
       "ov-cpu": {
         "kind": "Panel",
         "spec": {
@@ -405,12 +62,13 @@
             }
           },
           "description": "",
-          "id": 5,
+          "id": 1,
           "links": [],
           "title": "CPU Usage",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -434,24 +92,30 @@
                       }
                     ]
                   },
-                  "unit": "percent"
+                  "unit": "percent",
+                  "min": 0,
+                  "max": 100
                 },
                 "overrides": []
               },
               "options": {
                 "colorMode": "background",
                 "graphMode": "area",
-                "textMode": "auto",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
                   ],
                   "fields": "",
                   "values": false
-                }
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -487,12 +151,13 @@
             }
           },
           "description": "",
-          "id": 6,
+          "id": 2,
           "links": [],
           "title": "RAM Usage",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -516,116 +181,34 @@
                       }
                     ]
                   },
-                  "unit": "percent"
+                  "unit": "percent",
+                  "min": 0,
+                  "max": 100
                 },
                 "overrides": []
               },
               "options": {
                 "colorMode": "background",
                 "graphMode": "area",
-                "textMode": "auto",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
                   ],
                   "fields": "",
                   "values": false
-                }
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
               }
-            },
-            "version": "13.3.2"
-          }
-        }
-      },
-      "ov-ssd-smart": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "group": "influxdb",
-                      "kind": "DataQuery",
-                      "version": "v0",
-                      "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_smart_ok\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
-                        "legendFormat": "SMART"
-                      }
-                    },
-                    "refId": "A"
-                  }
-                }
-              ],
-              "queryOptions": {},
-              "transformations": []
             }
-          },
-          "description": "",
-          "id": 7,
-          "links": [],
-          "title": "SSD SMART",
-          "vizConfig": {
-            "group": "stat",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": 0
-                      }
-                    ]
-                  },
-                  "mappings": [
-                    {
-                      "type": "value",
-                      "options": {
-                        "0": {
-                          "text": "FAILED",
-                          "color": "red"
-                        },
-                        "1": {
-                          "text": "OK",
-                          "color": "green"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "overrides": []
-              },
-              "options": {
-                "colorMode": "background",
-                "graphMode": "area",
-                "textMode": "auto",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                }
-              }
-            },
-            "version": "13.3.2"
           }
         }
       },
-      "ov-ssd-usage": {
+      "ov-cpu-temp": {
         "kind": "Panel",
         "spec": {
           "data": {
@@ -644,89 +227,7 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_disk_usage_percent\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
-                        "legendFormat": "Usage"
-                      }
-                    },
-                    "refId": "A"
-                  }
-                }
-              ],
-              "queryOptions": {},
-              "transformations": []
-            }
-          },
-          "description": "",
-          "id": 8,
-          "links": [],
-          "title": "SSD Usage",
-          "vizConfig": {
-            "group": "stat",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "orange",
-                        "value": 75
-                      },
-                      {
-                        "color": "red",
-                        "value": 90
-                      }
-                    ]
-                  },
-                  "unit": "percent"
-                },
-                "overrides": []
-              },
-              "options": {
-                "colorMode": "background",
-                "graphMode": "area",
-                "textMode": "auto",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                }
-              }
-            },
-            "version": "13.3.2"
-          }
-        }
-      },
-      "ov-ssd-temp": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "${datasource}"
-                      },
-                      "group": "influxdb",
-                      "kind": "DataQuery",
-                      "version": "v0",
-                      "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_temp_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"cpu_temp_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
                         "legendFormat": "Temp"
                       }
                     },
@@ -739,12 +240,13 @@
             }
           },
           "description": "",
-          "id": 9,
+          "id": 3,
           "links": [],
-          "title": "SSD Temp",
+          "title": "CPU Temp",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -760,36 +262,42 @@
                       },
                       {
                         "color": "orange",
-                        "value": 60
+                        "value": 85
                       },
                       {
                         "color": "red",
-                        "value": 70
+                        "value": 95
                       }
                     ]
                   },
-                  "unit": "celsius"
+                  "unit": "celsius",
+                  "min": 0,
+                  "max": 100
                 },
                 "overrides": []
               },
               "options": {
                 "colorMode": "background",
                 "graphMode": "area",
-                "textMode": "auto",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
                   ],
                   "fields": "",
                   "values": false
-                }
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
-      "ov-lacie-temp": {
+      "ov-batt-percent": {
         "kind": "Panel",
         "spec": {
           "data": {
@@ -808,8 +316,8 @@
                       "kind": "DataQuery",
                       "version": "v0",
                       "spec": {
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_temp_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
-                        "legendFormat": "Temp"
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"battery\" and r._field == \"battery_percent\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "legendFormat": "Ladestand"
                       }
                     },
                     "refId": "A"
@@ -821,12 +329,13 @@
             }
           },
           "description": "",
-          "id": 10,
+          "id": 4,
           "links": [],
-          "title": "LaCie Temp",
+          "title": "Batterie (%)",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -837,37 +346,43 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
+                        "color": "red",
                         "value": 0
                       },
                       {
                         "color": "orange",
-                        "value": 50
+                        "value": 15
                       },
                       {
-                        "color": "red",
-                        "value": 58
+                        "color": "green",
+                        "value": 30
                       }
                     ]
                   },
-                  "unit": "celsius"
+                  "unit": "percent",
+                  "min": 0,
+                  "max": 100
                 },
                 "overrides": []
               },
               "options": {
                 "colorMode": "background",
                 "graphMode": "area",
-                "textMode": "auto",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
                   ],
                   "fields": "",
                   "values": false
-                }
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -903,12 +418,13 @@
             }
           },
           "description": "",
-          "id": 11,
+          "id": 5,
           "links": [],
           "title": "BAT Temp",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -932,24 +448,572 @@
                       }
                     ]
                   },
-                  "unit": "celsius"
+                  "unit": "celsius",
+                  "min": 0,
+                  "max": 100
                 },
                 "overrides": []
               },
               "options": {
                 "colorMode": "background",
                 "graphMode": "area",
-                "textMode": "auto",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
                   ],
                   "fields": "",
                   "values": false
-                }
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
               }
-            },
-            "version": "13.3.2"
+            }
+          }
+        }
+      },
+      "ov-lacie-smart": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "group": "influxdb",
+                      "kind": "DataQuery",
+                      "version": "v0",
+                      "spec": {
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_smart_ok\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "legendFormat": "SMART"
+                      }
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "",
+          "id": 6,
+          "links": [],
+          "title": "LaCie SMART",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "version": "13.3.2",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "color": "red",
+                          "text": "FAILED"
+                        },
+                        "1": {
+                          "color": "green",
+                          "text": "OK"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              }
+            }
+          }
+        }
+      },
+      "ov-lacie-temp": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "group": "influxdb",
+                      "kind": "DataQuery",
+                      "version": "v0",
+                      "spec": {
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_temp_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "legendFormat": "Temp"
+                      }
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "",
+          "id": 7,
+          "links": [],
+          "title": "LaCie Temp",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "version": "13.3.2",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "orange",
+                        "value": 50
+                      },
+                      {
+                        "color": "red",
+                        "value": 58
+                      }
+                    ]
+                  },
+                  "unit": "celsius",
+                  "min": 0,
+                  "max": 100
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              }
+            }
+          }
+        }
+      },
+      "ov-lacie-usage": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "group": "influxdb",
+                      "kind": "DataQuery",
+                      "version": "v0",
+                      "spec": {
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_disk_usage_percent\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "legendFormat": "Usage"
+                      }
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "",
+          "id": 8,
+          "links": [],
+          "title": "LaCie Usage",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "version": "13.3.2",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "orange",
+                        "value": 75
+                      },
+                      {
+                        "color": "red",
+                        "value": 90
+                      }
+                    ]
+                  },
+                  "unit": "percent",
+                  "min": 0,
+                  "max": 100
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              }
+            }
+          }
+        }
+      },
+      "ov-ssd-smart": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "group": "influxdb",
+                      "kind": "DataQuery",
+                      "version": "v0",
+                      "spec": {
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_smart_ok\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "legendFormat": "SMART"
+                      }
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "",
+          "id": 9,
+          "links": [],
+          "title": "SSD SMART",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "version": "13.3.2",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "color": "red",
+                          "text": "FAILED"
+                        },
+                        "1": {
+                          "color": "green",
+                          "text": "OK"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              }
+            }
+          }
+        }
+      },
+      "ov-ssd-temp": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "group": "influxdb",
+                      "kind": "DataQuery",
+                      "version": "v0",
+                      "spec": {
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_temp_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "legendFormat": "Temp"
+                      }
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "",
+          "id": 10,
+          "links": [],
+          "title": "SSD Temp",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "version": "13.3.2",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "orange",
+                        "value": 60
+                      },
+                      {
+                        "color": "red",
+                        "value": 70
+                      }
+                    ]
+                  },
+                  "unit": "celsius",
+                  "min": 0,
+                  "max": 100
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              }
+            }
+          }
+        }
+      },
+      "ov-ssd-usage": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "group": "influxdb",
+                      "kind": "DataQuery",
+                      "version": "v0",
+                      "spec": {
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ssd\" and r._field == \"ssd_disk_usage_percent\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "legendFormat": "Usage"
+                      }
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "",
+          "id": 11,
+          "links": [],
+          "title": "SSD Usage",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "version": "13.3.2",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "orange",
+                        "value": 75
+                      },
+                      {
+                        "color": "red",
+                        "value": 90
+                      }
+                    ]
+                  },
+                  "unit": "percent",
+                  "min": 0,
+                  "max": 100
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              }
+            }
           }
         }
       },
@@ -991,6 +1055,7 @@
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -1013,6 +1078,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -1047,10 +1113,10 @@
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -1058,8 +1124,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -1101,6 +1166,7 @@
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -1121,6 +1187,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -1150,17 +1217,17 @@
                       "mode": "off"
                     },
                     "axisSoftMin": 6,
-                    "axisSoftMax": 9
+                    "axisSoftMax": 18
                   }
                 },
                 "overrides": []
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -1168,8 +1235,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -1211,6 +1277,7 @@
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -1231,6 +1298,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -1265,10 +1333,10 @@
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -1276,8 +1344,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -1319,6 +1386,7 @@
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -1339,6 +1407,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -1375,10 +1444,10 @@
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -1386,8 +1455,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -1429,6 +1497,7 @@
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -1449,28 +1518,28 @@
                       "type": "value",
                       "options": {
                         "0": {
-                          "text": "COLLECTION FAILED",
-                          "color": "red"
+                          "color": "red",
+                          "text": "COLLECTION FAILED"
                         },
                         "1": {
-                          "text": "Operational",
-                          "color": "green"
+                          "color": "green",
+                          "text": "Operational"
                         },
                         "2": {
-                          "text": "Building",
-                          "color": "yellow"
+                          "color": "yellow",
+                          "text": "Building"
                         },
                         "3": {
-                          "text": "Synchronizing",
-                          "color": "yellow"
+                          "color": "yellow",
+                          "text": "Synchronizing"
                         },
                         "4": {
-                          "text": "DEGRADED",
-                          "color": "red"
+                          "color": "red",
+                          "text": "DEGRADED"
                         },
                         "5": {
-                          "text": "BROKEN",
-                          "color": "red"
+                          "color": "red",
+                          "text": "BROKEN"
                         }
                       }
                     }
@@ -1481,17 +1550,192 @@
               "options": {
                 "colorMode": "background",
                 "graphMode": "area",
-                "textMode": "auto",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
                   ],
                   "fields": "",
                   "values": false
-                }
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
               }
-            },
-            "version": "13.3.2"
+            }
+          }
+        }
+      },
+      "d-lacie-smart": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "group": "influxdb",
+                      "kind": "DataQuery",
+                      "version": "v0",
+                      "spec": {
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_smart_ok\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"last\")",
+                        "legendFormat": "SMART"
+                      }
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "",
+          "id": 17,
+          "links": [],
+          "title": "LaCie: SMART",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "version": "13.3.2",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "color": "red",
+                          "text": "FAILED"
+                        },
+                        "1": {
+                          "color": "green",
+                          "text": "OK"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              }
+            }
+          }
+        }
+      },
+      "d-lacie-disks": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "group": "influxdb",
+                      "kind": "DataQuery",
+                      "version": "v0",
+                      "spec": {
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"lacie\" and r._field == \"lacie_raid_disks\")\n  |> last()\n  |> map(fn: (r) => ({ r with _value: if r._value == \"1\" then 1 else if r._value == \"2\" then 2 else if r._value == \"3\" then 3 else if r._value == \"4\" then 4 else 0 }))",
+                        "legendFormat": "Disks"
+                      }
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "",
+          "id": 18,
+          "links": [],
+          "title": "LaCie: Disks",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "version": "13.3.2",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              }
+            }
           }
         }
       },
@@ -1527,12 +1771,13 @@
             }
           },
           "description": "",
-          "id": 17,
+          "id": 19,
           "links": [],
           "title": "LaCie: Belegung (Limit 2,5 TB)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -1562,6 +1807,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -1597,10 +1843,10 @@
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -1608,8 +1854,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -1645,12 +1890,13 @@
             }
           },
           "description": "",
-          "id": 18,
+          "id": 20,
           "links": [],
           "title": "LaCie: Temperatur (C)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -1671,6 +1917,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -1707,10 +1954,10 @@
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -1718,8 +1965,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -1755,12 +2001,13 @@
             }
           },
           "description": "",
-          "id": 19,
+          "id": 21,
           "links": [],
           "title": "LaCie: Bytes Written",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -1782,6 +2029,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -1816,10 +2064,10 @@
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -1827,8 +2075,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -1864,12 +2111,13 @@
             }
           },
           "description": "",
-          "id": 20,
+          "id": 22,
           "links": [],
           "title": "LaCie: Power On Hours",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -1891,6 +2139,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -1925,10 +2174,10 @@
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -1936,8 +2185,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -1973,12 +2221,13 @@
             }
           },
           "description": "",
-          "id": 21,
+          "id": 23,
           "links": [],
           "title": "SSD: Disk Usage (%)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -2009,6 +2258,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -2043,10 +2293,10 @@
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -2054,8 +2304,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -2091,12 +2340,13 @@
             }
           },
           "description": "",
-          "id": 22,
+          "id": 24,
           "links": [],
           "title": "SSD: Temperatur (C)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -2117,6 +2367,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -2153,10 +2404,10 @@
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -2164,8 +2415,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -2201,12 +2451,13 @@
             }
           },
           "description": "",
-          "id": 23,
+          "id": 25,
           "links": [],
           "title": "SSD: Bytes Written",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -2228,6 +2479,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -2262,10 +2514,10 @@
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -2273,8 +2525,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -2310,12 +2561,13 @@
             }
           },
           "description": "",
-          "id": 24,
+          "id": 26,
           "links": [],
           "title": "SSD: Power On Hours",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -2337,6 +2589,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -2371,10 +2624,10 @@
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -2382,8 +2635,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -2419,12 +2671,13 @@
             }
           },
           "description": "",
-          "id": 25,
+          "id": 27,
           "links": [],
           "title": "System: CPU Temperatur (C)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -2445,6 +2698,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -2481,10 +2735,10 @@
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -2492,8 +2746,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -2529,12 +2782,13 @@
             }
           },
           "description": "",
-          "id": 26,
+          "id": 28,
           "links": [],
           "title": "System: CPU Auslastung (%)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -2557,6 +2811,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -2591,10 +2846,10 @@
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -2602,8 +2857,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -2639,12 +2893,13 @@
             }
           },
           "description": "",
-          "id": 27,
+          "id": 29,
           "links": [],
           "title": "System: RAM Auslastung (%)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -2667,6 +2922,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -2701,10 +2957,10 @@
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -2712,8 +2968,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       },
@@ -2768,12 +3023,13 @@
             }
           },
           "description": "",
-          "id": 28,
+          "id": 30,
           "links": [],
           "title": "System: Netzwerk RX/TX (Bytes/s)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
+            "version": "13.3.2",
             "spec": {
               "fieldConfig": {
                 "defaults": {
@@ -2795,6 +3051,7 @@
                     "axisBorderShow": false,
                     "axisCenteredZero": false,
                     "axisColorMode": "text",
+                    "axisLabel": "",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
@@ -2829,10 +3086,10 @@
               },
               "options": {
                 "legend": {
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true,
-                  "calcs": []
+                  "showLegend": true
                 },
                 "tooltip": {
                   "hideZeros": false,
@@ -2840,8 +3097,7 @@
                   "sort": "none"
                 }
               }
-            },
-            "version": "13.3.2"
+            }
           }
         }
       }
@@ -2855,157 +3111,164 @@
             "spec": {
               "collapse": false,
               "hideHeader": false,
-              "title": "Übersicht",
               "layout": {
-                "kind": "GridLayout",
+                "kind": "RowsLayout",
                 "spec": {
-                  "items": [
+                  "rows": [
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "RowsLayoutRow",
                       "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "ov-batt-status"
-                        },
-                        "x": 0,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4
+                        "collapse": false,
+                        "title": "System + Batterie",
+                        "layout": {
+                          "kind": "AutoGridLayout",
+                          "spec": {
+                            "columnWidthMode": "narrow",
+                            "items": [
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "ov-cpu"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "ov-ram"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "ov-cpu-temp"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "ov-batt-percent"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "ov-bat-temp"
+                                  }
+                                }
+                              }
+                            ],
+                            "maxColumnCount": 5,
+                            "rowHeightMode": "short"
+                          }
+                        }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "RowsLayoutRow",
                       "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "ov-lacie-smart"
-                        },
-                        "x": 4,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4
+                        "collapse": false,
+                        "title": "LaCie",
+                        "layout": {
+                          "kind": "AutoGridLayout",
+                          "spec": {
+                            "columnWidthMode": "narrow",
+                            "items": [
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "ov-lacie-smart"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "ov-lacie-temp"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "ov-lacie-usage"
+                                  }
+                                }
+                              }
+                            ],
+                            "maxColumnCount": 10,
+                            "rowHeightMode": "short"
+                          }
+                        }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "RowsLayoutRow",
                       "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "ov-lacie-disks"
-                        },
-                        "x": 8,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "ov-lacie-usage"
-                        },
-                        "x": 12,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "ov-cpu"
-                        },
-                        "x": 16,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "ov-ram"
-                        },
-                        "x": 20,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "ov-ssd-smart"
-                        },
-                        "x": 0,
-                        "y": 4,
-                        "width": 4,
-                        "height": 4
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "ov-ssd-usage"
-                        },
-                        "x": 4,
-                        "y": 4,
-                        "width": 4,
-                        "height": 4
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "ov-ssd-temp"
-                        },
-                        "x": 8,
-                        "y": 4,
-                        "width": 4,
-                        "height": 4
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "ov-lacie-temp"
-                        },
-                        "x": 12,
-                        "y": 4,
-                        "width": 4,
-                        "height": 4
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "ov-bat-temp"
-                        },
-                        "x": 16,
-                        "y": 4,
-                        "width": 4,
-                        "height": 4
+                        "collapse": false,
+                        "title": "SSD",
+                        "layout": {
+                          "kind": "AutoGridLayout",
+                          "spec": {
+                            "columnWidthMode": "narrow",
+                            "items": [
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "ov-ssd-smart"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "ov-ssd-temp"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "ov-ssd-usage"
+                                  }
+                                }
+                              }
+                            ],
+                            "maxColumnCount": 10,
+                            "rowHeightMode": "short"
+                          }
+                        }
                       }
                     }
                   ]
                 }
-              }
+              },
+              "title": "Übersicht"
             }
           },
           {
@@ -3013,66 +3276,53 @@
             "spec": {
               "collapse": false,
               "hideHeader": false,
-              "title": "Batterie",
               "layout": {
-                "kind": "GridLayout",
+                "kind": "AutoGridLayout",
                 "spec": {
+                  "columnWidthMode": "standard",
                   "items": [
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-batt-percent"
-                        },
-                        "x": 0,
-                        "y": 0,
-                        "width": 6,
-                        "height": 8
+                        }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-batt-voltage"
-                        },
-                        "x": 6,
-                        "y": 0,
-                        "width": 6,
-                        "height": 8
+                        }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-batt-power"
-                        },
-                        "x": 12,
-                        "y": 0,
-                        "width": 6,
-                        "height": 8
+                        }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-batt-temp"
-                        },
-                        "x": 18,
-                        "y": 0,
-                        "width": 6,
-                        "height": 8
+                        }
                       }
                     }
-                  ]
+                  ],
+                  "maxColumnCount": 4,
+                  "rowHeightMode": "standard"
                 }
-              }
+              },
+              "title": "Batterie"
             }
           },
           {
@@ -3080,79 +3330,80 @@
             "spec": {
               "collapse": false,
               "hideHeader": false,
-              "title": "LaCie Rugged RAID (Thunderbolt)",
               "layout": {
-                "kind": "GridLayout",
+                "kind": "AutoGridLayout",
                 "spec": {
+                  "columnWidthMode": "standard",
                   "items": [
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-lacie-raid"
-                        },
-                        "x": 0,
-                        "y": 0,
-                        "width": 4,
-                        "height": 5
+                        }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-lacie-smart"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-lacie-disks"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-lacie-usage"
-                        },
-                        "x": 4,
-                        "y": 0,
-                        "width": 10,
-                        "height": 8
+                        }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-lacie-temp"
-                        },
-                        "x": 14,
-                        "y": 0,
-                        "width": 5,
-                        "height": 8
+                        }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-lacie-written"
-                        },
-                        "x": 19,
-                        "y": 0,
-                        "width": 5,
-                        "height": 8
+                        }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-lacie-hours"
-                        },
-                        "x": 0,
-                        "y": 8,
-                        "width": 8,
-                        "height": 8
+                        }
                       }
                     }
-                  ]
+                  ],
+                  "maxColumnCount": 4,
+                  "rowHeightMode": "standard"
                 }
-              }
+              },
+              "title": "LaCie Rugged RAID (Thunderbolt)"
             }
           },
           {
@@ -3160,66 +3411,53 @@
             "spec": {
               "collapse": false,
               "hideHeader": false,
-              "title": "Interne SSD (Apple SM512E)",
               "layout": {
-                "kind": "GridLayout",
+                "kind": "AutoGridLayout",
                 "spec": {
+                  "columnWidthMode": "standard",
                   "items": [
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-ssd-usage"
-                        },
-                        "x": 0,
-                        "y": 0,
-                        "width": 8,
-                        "height": 8
+                        }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-ssd-temp"
-                        },
-                        "x": 8,
-                        "y": 0,
-                        "width": 8,
-                        "height": 8
+                        }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-ssd-written"
-                        },
-                        "x": 16,
-                        "y": 0,
-                        "width": 8,
-                        "height": 8
+                        }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-ssd-hours"
-                        },
-                        "x": 0,
-                        "y": 9,
-                        "width": 8,
-                        "height": 8
+                        }
                       }
                     }
-                  ]
+                  ],
+                  "maxColumnCount": 4,
+                  "rowHeightMode": "standard"
                 }
-              }
+              },
+              "title": "Interne SSD (Apple SM512E)"
             }
           },
           {
@@ -3227,66 +3465,53 @@
             "spec": {
               "collapse": false,
               "hideHeader": false,
-              "title": "System",
               "layout": {
-                "kind": "GridLayout",
+                "kind": "AutoGridLayout",
                 "spec": {
+                  "columnWidthMode": "standard",
                   "items": [
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-sys-cpu-temp"
-                        },
-                        "x": 0,
-                        "y": 0,
-                        "width": 6,
-                        "height": 8
+                        }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-sys-cpu"
-                        },
-                        "x": 6,
-                        "y": 0,
-                        "width": 6,
-                        "height": 8
+                        }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-sys-ram"
-                        },
-                        "x": 12,
-                        "y": 0,
-                        "width": 6,
-                        "height": 8
+                        }
                       }
                     },
                     {
-                      "kind": "GridLayoutItem",
+                      "kind": "AutoGridLayoutItem",
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
                           "name": "d-sys-net"
-                        },
-                        "x": 18,
-                        "y": 0,
-                        "width": 6,
-                        "height": 8
+                        }
                       }
                     }
-                  ]
+                  ],
+                  "maxColumnCount": 4,
+                  "rowHeightMode": "standard"
                 }
-              }
+              },
+              "title": "System"
             }
           }
         ]
