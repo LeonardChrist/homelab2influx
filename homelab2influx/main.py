@@ -1,4 +1,5 @@
 
+
 """homelab2influx: collect metrics, write InfluxDB, alert on changes, monthly report."""
 import argparse
 import datetime as dt
@@ -118,7 +119,7 @@ def cycle(settings, mlist, store, writer, notify=True):
         ev = process_alert(settings, store, m, value, notify=notify)
         if ev:
             events.append((m, ev))
-    return fields, events
+    return groups, events
 
 
 def maybe_monthly(settings, store, force=False):
