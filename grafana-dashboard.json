@@ -2847,371 +2847,446 @@
       }
     },
     "layout": {
-      "kind": "GridLayout",
+      "kind": "RowsLayout",
       "spec": {
-        "items": [
+        "rows": [
           {
-            "kind": "GridLayoutItem",
+            "kind": "RowsLayoutRow",
             "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "ov-batt-status"
-              },
-              "x": 0,
-              "y": 0,
-              "width": 4,
-              "height": 4
+              "collapse": false,
+              "hideHeader": false,
+              "title": "Übersicht",
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "ov-batt-status"
+                        },
+                        "x": 0,
+                        "y": 0,
+                        "width": 4,
+                        "height": 4
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "ov-lacie-smart"
+                        },
+                        "x": 4,
+                        "y": 0,
+                        "width": 4,
+                        "height": 4
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "ov-lacie-disks"
+                        },
+                        "x": 8,
+                        "y": 0,
+                        "width": 4,
+                        "height": 4
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "ov-lacie-usage"
+                        },
+                        "x": 12,
+                        "y": 0,
+                        "width": 4,
+                        "height": 4
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "ov-cpu"
+                        },
+                        "x": 16,
+                        "y": 0,
+                        "width": 4,
+                        "height": 4
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "ov-ram"
+                        },
+                        "x": 20,
+                        "y": 0,
+                        "width": 4,
+                        "height": 4
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "ov-ssd-smart"
+                        },
+                        "x": 0,
+                        "y": 4,
+                        "width": 4,
+                        "height": 4
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "ov-ssd-usage"
+                        },
+                        "x": 4,
+                        "y": 4,
+                        "width": 4,
+                        "height": 4
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "ov-ssd-temp"
+                        },
+                        "x": 8,
+                        "y": 4,
+                        "width": 4,
+                        "height": 4
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "ov-lacie-temp"
+                        },
+                        "x": 12,
+                        "y": 4,
+                        "width": 4,
+                        "height": 4
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "ov-bat-temp"
+                        },
+                        "x": 16,
+                        "y": 4,
+                        "width": 4,
+                        "height": 4
+                      }
+                    }
+                  ]
+                }
+              }
             }
           },
           {
-            "kind": "GridLayoutItem",
+            "kind": "RowsLayoutRow",
             "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "ov-lacie-smart"
-              },
-              "x": 4,
-              "y": 0,
-              "width": 4,
-              "height": 4
+              "collapse": false,
+              "hideHeader": false,
+              "title": "Batterie",
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-batt-percent"
+                        },
+                        "x": 0,
+                        "y": 0,
+                        "width": 6,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-batt-voltage"
+                        },
+                        "x": 6,
+                        "y": 0,
+                        "width": 6,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-batt-power"
+                        },
+                        "x": 12,
+                        "y": 0,
+                        "width": 6,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-batt-temp"
+                        },
+                        "x": 18,
+                        "y": 0,
+                        "width": 6,
+                        "height": 8
+                      }
+                    }
+                  ]
+                }
+              }
             }
           },
           {
-            "kind": "GridLayoutItem",
+            "kind": "RowsLayoutRow",
             "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "ov-lacie-disks"
-              },
-              "x": 8,
-              "y": 0,
-              "width": 4,
-              "height": 4
+              "collapse": false,
+              "hideHeader": false,
+              "title": "LaCie Rugged RAID (Thunderbolt)",
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-lacie-raid"
+                        },
+                        "x": 0,
+                        "y": 0,
+                        "width": 4,
+                        "height": 5
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-lacie-usage"
+                        },
+                        "x": 4,
+                        "y": 0,
+                        "width": 10,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-lacie-temp"
+                        },
+                        "x": 14,
+                        "y": 0,
+                        "width": 5,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-lacie-written"
+                        },
+                        "x": 19,
+                        "y": 0,
+                        "width": 5,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-lacie-hours"
+                        },
+                        "x": 0,
+                        "y": 8,
+                        "width": 8,
+                        "height": 8
+                      }
+                    }
+                  ]
+                }
+              }
             }
           },
           {
-            "kind": "GridLayoutItem",
+            "kind": "RowsLayoutRow",
             "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "ov-lacie-usage"
-              },
-              "x": 12,
-              "y": 0,
-              "width": 4,
-              "height": 4
+              "collapse": false,
+              "hideHeader": false,
+              "title": "Interne SSD (Apple SM512E)",
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-ssd-usage"
+                        },
+                        "x": 0,
+                        "y": 0,
+                        "width": 8,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-ssd-temp"
+                        },
+                        "x": 8,
+                        "y": 0,
+                        "width": 8,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-ssd-written"
+                        },
+                        "x": 16,
+                        "y": 0,
+                        "width": 8,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-ssd-hours"
+                        },
+                        "x": 0,
+                        "y": 9,
+                        "width": 8,
+                        "height": 8
+                      }
+                    }
+                  ]
+                }
+              }
             }
           },
           {
-            "kind": "GridLayoutItem",
+            "kind": "RowsLayoutRow",
             "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "ov-cpu"
-              },
-              "x": 16,
-              "y": 0,
-              "width": 4,
-              "height": 4
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "ov-ram"
-              },
-              "x": 20,
-              "y": 0,
-              "width": 4,
-              "height": 4
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "ov-ssd-smart"
-              },
-              "x": 0,
-              "y": 4,
-              "width": 4,
-              "height": 4
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "ov-ssd-usage"
-              },
-              "x": 4,
-              "y": 4,
-              "width": 4,
-              "height": 4
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "ov-ssd-temp"
-              },
-              "x": 8,
-              "y": 4,
-              "width": 4,
-              "height": 4
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "ov-lacie-temp"
-              },
-              "x": 12,
-              "y": 4,
-              "width": 4,
-              "height": 4
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "ov-bat-temp"
-              },
-              "x": 16,
-              "y": 4,
-              "width": 4,
-              "height": 4
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-batt-percent"
-              },
-              "x": 0,
-              "y": 9,
-              "width": 6,
-              "height": 8
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-batt-voltage"
-              },
-              "x": 6,
-              "y": 9,
-              "width": 6,
-              "height": 8
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-batt-power"
-              },
-              "x": 12,
-              "y": 9,
-              "width": 6,
-              "height": 8
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-batt-temp"
-              },
-              "x": 18,
-              "y": 9,
-              "width": 6,
-              "height": 8
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-lacie-raid"
-              },
-              "x": 0,
-              "y": 18,
-              "width": 4,
-              "height": 5
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-lacie-usage"
-              },
-              "x": 4,
-              "y": 18,
-              "width": 10,
-              "height": 8
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-lacie-temp"
-              },
-              "x": 14,
-              "y": 18,
-              "width": 5,
-              "height": 8
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-lacie-written"
-              },
-              "x": 19,
-              "y": 18,
-              "width": 5,
-              "height": 8
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-lacie-hours"
-              },
-              "x": 0,
-              "y": 26,
-              "width": 8,
-              "height": 8
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-ssd-usage"
-              },
-              "x": 0,
-              "y": 35,
-              "width": 8,
-              "height": 8
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-ssd-temp"
-              },
-              "x": 8,
-              "y": 35,
-              "width": 8,
-              "height": 8
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-ssd-written"
-              },
-              "x": 16,
-              "y": 35,
-              "width": 8,
-              "height": 8
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-ssd-hours"
-              },
-              "x": 0,
-              "y": 43,
-              "width": 8,
-              "height": 8
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-sys-cpu-temp"
-              },
-              "x": 0,
-              "y": 52,
-              "width": 6,
-              "height": 8
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-sys-cpu"
-              },
-              "x": 6,
-              "y": 52,
-              "width": 6,
-              "height": 8
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-sys-ram"
-              },
-              "x": 12,
-              "y": 52,
-              "width": 6,
-              "height": 8
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "d-sys-net"
-              },
-              "x": 18,
-              "y": 52,
-              "width": 6,
-              "height": 8
+              "collapse": false,
+              "hideHeader": false,
+              "title": "System",
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-sys-cpu-temp"
+                        },
+                        "x": 0,
+                        "y": 0,
+                        "width": 6,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-sys-cpu"
+                        },
+                        "x": 6,
+                        "y": 0,
+                        "width": 6,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-sys-ram"
+                        },
+                        "x": 12,
+                        "y": 0,
+                        "width": 6,
+                        "height": 8
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "d-sys-net"
+                        },
+                        "x": 18,
+                        "y": 0,
+                        "width": 6,
+                        "height": 8
+                      }
+                    }
+                  ]
+                }
+              }
             }
           }
         ]
