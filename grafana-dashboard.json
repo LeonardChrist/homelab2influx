@@ -1495,7 +1495,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "legendFormat": "Ladestand",
-                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"battery\" and (r._field == \"battery_percent\" or r._field == \"battery_status\"))\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> last()\n  |> map(fn: (r) => ({ r with _value: \"${string(v: int(v: r.battery_percent))}% ; ${r.battery_status}\" }))\n  |> keep(columns: [\"_value\"])\n  |> yield(name: \"last\")"
+                        "query": "from(bucket: \"homelab\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"battery\" and (r._field == \"battery_percent\" or r._field == \"battery_status\"))\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> tail(n: 1)\n  |> map(fn: (r) => ({ r with _value: \"${string(v: int(v: r.battery_percent))}% ; ${r.battery_status}\" }))\n  |> keep(columns: [\"_value\"])\n  |> yield(name: \"last\")"
                       },
                       "version": "v0"
                     },
