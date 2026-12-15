@@ -1,3 +1,4 @@
+
 services:
   homelab2influx:
     build: .
@@ -14,6 +15,10 @@ services:
       # /run/udev gives smartctl stable by-id names; /dev access needs privileged
       - /run/udev:/run/udev:ro
       - /dev:/dev
+      # read-only bind mounts so df can report real usage of the LaCie and
+      # the host root fs (a bind mount keeps the underlying filesystem stats)
+      - /mnt/external:/mnt/external:ro
+      - /:/host:ro
     # host network so h2i net sees the real interfaces (thunderbolt etc.)
     # instead of the Docker bridge; InfluxDB is then reached via the published
     # port, i.e. INFLUX_URL=http://127.0.0.1:8086 in .env
